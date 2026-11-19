@@ -7,9 +7,8 @@ const pageNames = {
   "/admin/branches": "Branches", "/branches": "Branches", "/branch/staff": "Staff", "/staff": "Staff", "/staff-management": "Staff",
   "/admin/reports": "Reports", "/reports": "Reports", "/branch/customers": "Customers", "/customers": "Customers",
   "/branch/leads": "Leads", "/leads": "Leads", "/branch/policies": "Policies", "/policies": "Policies",
-  "/branch/renewals": "Renewals", "/renewals": "Renewals", "/branch/claims": "Claims", "/claims": "Claims",
-  "/branch/documents": "Documents", "/documents": "Documents", "/branch/commissions": "Commissions", "/commissions": "Commissions",
-  "/follow-ups": "Follow-ups", "/activities": "Activities",
+  "/branch/renewals": "Renewals", "/renewals": "Renewals",
+  "/follow-ups": "Follow-ups", "/activities": "Activities", "/branch/settings": "Settings", "/branch/help": "Help & Support",
 };
 
 export const AppHeader = ({ user, onLogout, onOpenMobileSidebar, currentPath }) => {
@@ -31,7 +30,7 @@ export const AppHeader = ({ user, onLogout, onOpenMobileSidebar, currentPath }) 
     };
   }, []);
 
-  return <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[#e9e7ec] bg-white px-4 lg:left-56 lg:px-6">
+  return <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[#e8e5ed] bg-white/95 px-4 shadow-[0_1px_3px_rgba(43,34,56,0.03)] backdrop-blur-xl lg:left-56 lg:px-6">
     <div className="flex min-w-0 items-center gap-3">
       <button type="button" onClick={onOpenMobileSidebar} aria-label="Open navigation" className="flex h-9 w-9 items-center justify-center rounded-md text-[#625e68] hover:bg-[#f3f1f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7054a5] lg:hidden"><Menu size={19} /></button>
       <div className="flex min-w-0 items-center gap-2 text-[12px]">

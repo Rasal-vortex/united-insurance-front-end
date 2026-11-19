@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { branchService } from "@/services/branch-service";
 import { CreateBranchDialog } from "@/components/dialogs/create-branch-dialog";
+const BRANCH_LIMIT = 13;
 
 export const BranchesPage = ({ onNavigate }) => {
   const [branches, setBranches] = useState([]);
@@ -18,7 +19,7 @@ export const BranchesPage = ({ onNavigate }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient("/api/branches");
+      const response = await apiClient("/api/branches", { method: "GET", params: { page: 1, limit: 100 } });
       const rows = response?.data;
       if (!Array.isArray(rows)) {
         throw new Error("The branches response did not contain a data array.");
@@ -103,16 +104,9 @@ export const BranchesPage = ({ onNavigate }) => {
   return (
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-6 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#716d78]">
-            <button type="button" onClick={() => onNavigate("/admin/reports")} className="hover:text-[#302d36]">Administration</button>
-            <span aria-hidden="true" className="material-symbols-outlined text-xs">chevron_right</span>
-            <span className="font-bold text-[#302d36]">Branches</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#2f2c35] lg:text-3xl">Branches</h1>
-        </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setCreateDialogOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#7054a5] px-4 py-2.5 text-xs font-bold text-[#ffffff] hover:opacity-90">
+          <button type="button" onClick={() => setCreateDialogOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#7054a5] px-4 py-2.5 text-xs font-bold text-[#ffffff] hover:opacity-90 disabled:opacity-50" disabled={loading || Boolean(error) || branches.length >= BRANCH_LIMIT} title={error ? "Branch count could not be loaded" : branches.length >= BRANCH_LIMIT ? "13 branch locations are configured" : undefined}>
             <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
             Add Branch
           </button>
@@ -136,7 +130,7 @@ export const BranchesPage = ({ onNavigate }) => {
       <section aria-label="Branches" className="overflow-hidden rounded-xl border border-[#f0eef3] bg-white shadow-xs">
         <div className="flex items-center justify-between border-b border-[#f0eef3] px-5 py-4">
           <h2 className="text-sm font-bold text-[#302d36]">Branch directory</h2>
-          {!loading && <span className="text-xs text-[#716d78]">{filteredBranches.length} shown</span>}
+          {!loading && <span className="text-xs text-[#716d78]">{filteredBranches.length} shown · {branches.length} / {BRANCH_LIMIT} branches</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">

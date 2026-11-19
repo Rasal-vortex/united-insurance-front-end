@@ -20,7 +20,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+referance-ui-image
 
 # Operating-system files
 .DS_Store
 Thumbs.db
+

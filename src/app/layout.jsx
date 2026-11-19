@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata = {
   title: "United Insurance CRM",
   description:
-    "Insurance CRM for policy administration, claims processing, customer operations, and branch management.",
+    "Insurance CRM for policy administration, customer operations, and branch management.",
 };
 
 export default function RootLayout({ children }) {

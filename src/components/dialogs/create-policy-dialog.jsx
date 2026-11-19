@@ -156,13 +156,13 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
             {/* Product */}
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[#302d36]">
-                Product Line <span className="text-[#ba1a1a]">*</span>
+                Product / vehicle category <span className="text-[#ba1a1a]">*</span>
               </label>
               <input
                 type="text"
                 value={formData.product}
                 onChange={update("product")}
-                placeholder="e.g., Comprehensive Auto, Term Life 30Y"
+                placeholder="e.g., Two-wheeler, car, commercial"
                 required
                 className="h-10 px-3 bg-[#f7f6f8] border border-[#e7e4eb] rounded-lg text-sm text-[#302d36] focus:outline-none focus:border-[#7054a5] focus:bg-white"
               />
@@ -171,22 +171,28 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
             {/* Policy Type */}
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[#302d36]">
-                Coverage Type <span className="text-[#ba1a1a]">*</span>
+                Insurance Type <span className="text-[#ba1a1a]">*</span>
               </label>
-              <input
-                type="text"
+              <select
                 value={formData.policyType}
                 onChange={update("policyType")}
-                placeholder="Policy type"
                 required
                 className="h-10 px-3 bg-[#f7f6f8] border border-[#e7e4eb] rounded-lg text-sm text-[#302d36] focus:outline-none focus:border-[#7054a5] focus:bg-white"
-              />
+              >
+                <option value="">Select insurance type</option>
+                <option value="First Class">First Class</option>
+                <option value="Third Party">Third Party</option>
+                <option value="Other">Other</option>
+              </select>
+              <p className="text-[11px] text-[#716d78]">
+                Enter the office-set amount below.
+              </p>
             </div>
 
             {/* Premium */}
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[#302d36]">
-                Annual Premium (₹) <span className="text-[#ba1a1a]">*</span>
+                {formData.policyType === "Third Party" ? "Fixed amount (₹)" : "Premium (₹)"} <span className="text-[#ba1a1a]">*</span>
               </label>
               <input
                 type="number"

@@ -82,18 +82,7 @@ export const FollowUpsPage = ({ onNavigate, user }) => {
   return (
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-1 text-[#716d78] text-[11px] uppercase tracking-wider font-semibold">
-            <button type="button" className="hover:text-[#302d36]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="text-[#302d36] font-bold">Follow-ups</span>
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            <h1 className="text-2xl font-bold text-[#302d36] tracking-tight">Follow-ups &amp; Task Reminders</h1>
-            <span className="bg-[#cadeff] text-[#061c35] text-xs px-2.5 py-0.5 rounded-full font-bold">{total} Records</span>
-          </div>
-          <p className="text-xs text-[#716d78]">Track customer and lead reminders.</p>
-        </div>
+
         <div className="flex items-center gap-2">
           <button type="button" onClick={fetchFollowUps} className="flex items-center gap-1.5 px-3.5 py-2 bg-[#f7f6f8] text-[#302d36] text-xs font-bold rounded-lg">Refresh</button>
           {isBranch && <button type="button" onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-3.5 py-2 bg-[#7054a5] text-[#ffffff] hover:opacity-95 text-xs font-bold rounded-lg shadow-sm"><span className="material-symbols-outlined text-[18px]">add_task</span>Schedule Follow-up</button>}

@@ -50,18 +50,7 @@ export const RenewalsPage = ({ onNavigate }) => {
   return (
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="flex items-center gap-1 text-[#716d78] text-[11px] uppercase tracking-wider font-semibold">
-            <button type="button" className="hover:text-[#302d36]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="text-[#302d36] font-bold">Renewals</span>
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            <h1 className="text-2xl font-bold text-[#302d36] tracking-tight">Renewals</h1>
-            <span className="bg-[#cadeff] text-[#061c35] text-xs px-2.5 py-0.5 rounded-full font-bold">{total} Records</span>
-          </div>
-          <p className="text-xs text-[#716d78]">Renewal records returned by the renewals service.</p>
-        </div>
+
         <button type="button" onClick={fetchRenewals} disabled={loading} className="rounded-lg bg-[#f7f6f8] px-4 py-2.5 text-xs font-bold text-[#302d36] disabled:opacity-50">Refresh</button>
       </header>
 

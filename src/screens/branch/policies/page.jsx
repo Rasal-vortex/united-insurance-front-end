@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { policyService } from "@/services/policy-service";
 import { formatCurrency, formatDate, getDaysLeft } from "@/lib/utils";
 import { CreatePolicyDialog } from "@/components/dialogs/create-policy-dialog";
-import { CreateClaimDialog } from "@/components/dialogs/create-claim-dialog";
 
 export const PoliciesPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
@@ -18,8 +17,6 @@ export const PoliciesPage = ({ onNavigate, user }) => {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [claimModalOpen, setClaimModalOpen] = useState(false);
-  const [selectedPolicyForClaim, setSelectedPolicyForClaim] = useState(null);
   const [selectedPolicy, setSelectedPolicy] = useState(null);
   const [editingPolicy, setEditingPolicy] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -240,8 +237,8 @@ export const PoliciesPage = ({ onNavigate, user }) => {
     ["policyNumber", "Policy Number", "text"],
     ["insurer", "Insurer", "text"],
     ["product", "Product", "text"],
-    ["policyType", "Policy Type", "text"],
-    ["premium", "Premium", "number"],
+    ["policyType", "Insurance Type", "select"],
+    ["premium", "Premium / fixed amount (₹)", "number"],
     ["startDate", "Start Date", "date"],
     ["expiryDate", "Expiry Date", "date"],
   ];
@@ -249,24 +246,7 @@ export const PoliciesPage = ({ onNavigate, user }) => {
   return (
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-1 text-[#716d78] text-[11px] uppercase tracking-wider font-semibold">
-            <span className="hover:text-[#302d36] cursor-pointer" onClick={() => onNavigate("/branch/dashboard")}>
-              Home
-            </span>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="text-[#302d36] font-bold">Policies</span>
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            <h1 className="text-2xl font-bold text-[#302d36] tracking-tight">Policies Management</h1>
-            <span className="bg-[#cadeff] text-[#061c35] text-xs px-2.5 py-0.5 rounded-full font-bold">
-              {total.toLocaleString()} Records
-            </span>
-          </div>
-          <p className="text-xs text-[#716d78]">
-            Manage, track, and filter active, expired, and cancelled insurance contracts across underwriters.
-          </p>
-        </div>
+
 
         <div className="flex items-center gap-2 self-start md:self-auto">
           <button
@@ -512,7 +492,7 @@ export const PoliciesPage = ({ onNavigate, user }) => {
                 <th className="px-3 py-2">Insurer</th>
                 <th className="px-3 py-2">Product</th>
                 <th className="px-3 py-2">Type</th>
-                <th className="px-3 py-2 text-right">Annual Premium</th>
+                <th className="px-3 py-2 text-right">Premium / amount</th>
                 <th className="px-3 py-2">Start Date</th>
                 <th className="px-3 py-2">Expiry Date</th>
                 <th className="px-3 py-2">Status</th>
@@ -622,55 +602,6 @@ export const PoliciesPage = ({ onNavigate, user }) => {
                               >
                                 <span className="material-symbols-outlined text-[16px] text-[#6e6a75]">visibility</span>
                                 <span>View Policy Details</span>
-                              </button>
-                              {isBranch && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    openPolicyEdit(p);
-                                  }}
-                                  className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f7f6f8] transition-colors"
-                                >
-                                  <span className="material-symbols-outlined text-[16px] text-[#6e6a75]">edit</span>
-                                  <span>Edit Policy</span>
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenDropdownId(null);
-                                  onNavigate("/branch/renewals");
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f7f6f8] transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[16px] text-[#7054a5]">autorenew</span>
-                                <span>Initiate Renewal</span>
-                              </button>
-                              {isBranch && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    setSelectedPolicyForClaim(p);
-                                    setClaimModalOpen(true);
-                                  }}
-                                  className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f7f6f8] transition-colors text-[#ba1a1a]"
-                                >
-                                  <span className="material-symbols-outlined text-[16px]">warning</span>
-                                  <span>Report Claim</span>
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenDropdownId(null);
-                                  onNavigate("/branch/documents");
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f7f6f8] transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[16px] text-[#827e89]">download</span>
-                                <span>Download Docs</span>
                               </button>
                             </div>
                           )}
@@ -802,7 +733,7 @@ export const PoliciesPage = ({ onNavigate, user }) => {
                   ["Insurer", selectedPolicy.insurer],
                   ["Product", selectedPolicy.product],
                   ["Policy Type", selectedPolicy.policyType],
-                  ["Premium", selectedPolicy.premium],
+                  ["Premium / amount", selectedPolicy.premium],
                   ["Start Date", selectedPolicy.startDate],
                   ["Expiry Date", selectedPolicy.expiryDate],
                   ["Status", selectedPolicy.status],
@@ -836,15 +767,31 @@ export const PoliciesPage = ({ onNavigate, user }) => {
               {editFields.map(([name, label, type]) => (
                 <label key={name} className="flex flex-col gap-1 text-xs font-semibold">
                   {label}
-                  <input
-                    type={type}
-                    min={type === "number" ? "0" : undefined}
-                    step={type === "number" ? "0.01" : undefined}
-                    required
-                    value={editForm[name]}
-                    onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
-                    className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal"
-                  />
+                  {type === "select" ? (
+                    <select
+                      required
+                      value={editForm[name]}
+                      onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
+                      className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal"
+                    >
+                      {!["First Class", "Third Party", "Other"].includes(editForm[name]) && editForm[name] && (
+                        <option value={editForm[name]}>{editForm[name]}</option>
+                      )}
+                      <option value="First Class">First Class</option>
+                      <option value="Third Party">Third Party</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  ) : (
+                    <input
+                      type={type}
+                      min={type === "number" ? "0" : undefined}
+                      step={type === "number" ? "0.01" : undefined}
+                      required
+                      value={editForm[name]}
+                      onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
+                      className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal"
+                    />
+                  )}
                 </label>
               ))}
               <label className="flex flex-col gap-1 text-xs font-semibold">
@@ -885,14 +832,6 @@ export const PoliciesPage = ({ onNavigate, user }) => {
           isOpen={createModalOpen}
           onClose={() => setCreateModalOpen(false)}
           onCreated={fetchPolicies}
-        />
-      )}
-
-      {isBranch && (
-        <CreateClaimDialog
-          isOpen={claimModalOpen}
-          onClose={() => setClaimModalOpen(false)}
-          onCreated={() => onNavigate("/branch/claims")}
         />
       )}
     </div>

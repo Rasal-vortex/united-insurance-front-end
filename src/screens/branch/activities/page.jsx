@@ -58,15 +58,7 @@ export const ActivitiesPage = ({ onNavigate }) => {
   return (
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-1 text-[#716d78] text-[11px] uppercase tracking-wider font-semibold">
-            <button type="button" className="hover:text-[#302d36]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="text-[#302d36] font-bold">Activities</span>
-          </div>
-          <h1 className="text-2xl font-bold text-[#302d36] tracking-tight mt-1">Activities</h1>
-          <p className="text-xs text-[#716d78]">Review recent changes across customer records.</p>
-        </div>
+
         <button type="button" onClick={loadActivities} disabled={loading} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#7054a5] text-[#ffffff] hover:opacity-95 text-xs font-bold rounded-lg shadow-sm disabled:opacity-50">
           <span className="material-symbols-outlined text-[18px]">refresh</span>
           <span>{loading ? "Refreshing…" : "Refresh"}</span>

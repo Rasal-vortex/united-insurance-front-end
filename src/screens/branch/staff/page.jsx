@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { staffService } from "@/services/staff-service";
-import { getAuthUser, getStoredSession } from "@/lib/auth";
-
-const MOCK_BRANCH_NAMES = ["South Branch", "North Branch"];
 
 export const StaffPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
@@ -28,7 +25,7 @@ export const StaffPage = ({ onNavigate, user }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await staffService.getStaff();
+      const response = await staffService.getStaff({ page: 1, limit: 100 });
       if (!Array.isArray(response?.data)) {
         throw new Error("The staff response did not contain a data array.");
       }
@@ -41,11 +38,6 @@ export const StaffPage = ({ onNavigate, user }) => {
   };
 
   useEffect(() => {
-    const currentUser = getAuthUser();
-    const currentSession = getStoredSession();
-    console.log("[StaffPage] Current Logged-in User Data:", currentUser);
-    console.log("[StaffPage] Full Stored Auth Session:", currentSession);
-
     fetchStaff();
   }, []);
 
@@ -168,15 +160,7 @@ export const StaffPage = ({ onNavigate, user }) => {
   return (
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#716d78]">
-            <button type="button" onClick={() => onNavigate("/branch/dashboard")} className="hover:text-[#302d36]">Home</button>
-            <span aria-hidden="true" className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="font-bold text-[#302d36]">Staff</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#302d36]">Staff</h1>
-          <p className="mt-1 text-xs text-[#716d78]">Manage staff members in your branch.</p>
-        </div>
+
         <div className="flex gap-2 self-start sm:self-auto">
         {isBranch && <button type="button" onClick={() => { setCreateError(""); setCreateOpen(true); }} className="inline-flex items-center gap-2 rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff]">
           <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
@@ -214,13 +198,12 @@ export const StaffPage = ({ onNavigate, user }) => {
             <tbody className="divide-y divide-[#f0eef3] text-[#302d36]">
               {loading ? (
                 <tr><td colSpan={5} className="py-10 text-center text-[#827e89]">Loading staff...</td></tr>
-              ) : filteredStaff.length ? filteredStaff.map((member, index) => (
+              ) : filteredStaff.length ? filteredStaff.map((member) => (
                 <tr key={member.id} className="h-14 hover:bg-[#f7f6f8]/50">
                   <td className="px-5 py-3 font-semibold">{member.name ?? "—"}</td>
                   <td className="px-5 py-3">{member.designation ?? "—"}</td>
                   <td className="px-5 py-3">
-                    <span>{member.branchName ?? MOCK_BRANCH_NAMES[index % MOCK_BRANCH_NAMES.length]}</span>
-                    {!member.branchName && <span className="ml-2 rounded bg-[#f7f6f8] px-1.5 py-0.5 text-[10px] font-semibold text-[#6e6a75]">Sample</span>}
+                    <span>{member.branchName ?? "—"}</span>
                   </td>
                   <td className="px-5 py-3">{member.status ?? "—"}</td>
                   <td className="px-5 py-3 text-right">

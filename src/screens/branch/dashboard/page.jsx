@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck, Building2, CalendarClock,
-  CircleDollarSign, FileText, RefreshCw, ShieldCheck, UserRoundSearch, Users, WalletCards,
+  RefreshCw, ShieldCheck, UserRoundSearch, Users,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -17,7 +17,6 @@ const metrics = [
   { key: "customers", label: "Customers", icon: Users },
   { key: "openLeads", label: "Open leads", icon: UserRoundSearch },
   { key: "policies", label: "Policies", icon: ShieldCheck },
-  { key: "claims", label: "Claims", icon: FileText },
   { key: "openFollowUps", label: "Open follow-ups", icon: CalendarClock },
 ];
 
@@ -110,10 +109,7 @@ export const DashboardPage = ({ onNavigate, user }) => {
     return Number.isFinite(amount) ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount) : String(value);
   };
   const availableMetrics = metrics.filter(({ adminOnly }) => !adminOnly || user?.userType === "ADMIN");
-  const countMetrics = [
-    ...availableMetrics.map((metric) => ({ ...metric, value: formatCount(data?.[metric.key]) })),
-    { key: "pendingCommissions", label: "Pending commissions", icon: CircleDollarSign, value: formatAmount(data?.commissionsPendingAmount) },
-  ];
+  const countMetrics = availableMetrics.map((metric) => ({ ...metric, value: formatCount(data?.[metric.key]) }));
   const countRows = Array.from({ length: Math.ceil(countMetrics.length / 4) }, (_, index) => countMetrics.slice(index * 4, index * 4 + 4));
   const upcomingRenewals = useMemo(() => getUpcomingRenewals(renewalRows), [renewalRows]);
   const policiesById = useMemo(() => new Map(policies.filter((policy) => policy?.id).map((policy) => [String(policy.id), policy])), [policies]);

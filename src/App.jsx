@@ -3,15 +3,12 @@ import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardPage } from "@/screens/branch/dashboard/page";
 import { PoliciesPage } from "@/screens/branch/policies/page";
-import { ClaimsPage } from "@/screens/branch/claims/page";
 import { BranchesPage } from "@/screens/admin/branches/page";
 import { CustomersPage } from "@/screens/branch/customers/page";
 import { LeadsPage } from "@/screens/branch/leads/page";
 import { RenewalsPage } from "@/screens/branch/renewals/page";
 import { StaffPage } from "@/screens/branch/staff/page";
 import { FollowUpsPage } from "@/screens/branch/follow-ups/page";
-import { DocumentsPage } from "@/screens/branch/documents/page";
-import { CommissionsPage } from "@/screens/branch/commissions/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
 import { ActivitiesPage } from "@/screens/branch/activities/page";
 import AuthSwitch from "@/components/ui/auth-switch";
@@ -112,9 +109,6 @@ export default function App({ initialPath = "/branch/dashboard" }) {
       case "/policies":
       case "/branch/policies":
         return <PoliciesPage onNavigate={navigate} user={user} />;
-      case "/claims":
-      case "/branch/claims":
-        return <ClaimsPage onNavigate={navigate} user={user} />;
       case "/branches":
       case "/admin/branches":
         return <BranchesPage onNavigate={navigate} />;
@@ -137,12 +131,6 @@ export default function App({ initialPath = "/branch/dashboard" }) {
       case "/activities":
       case "/branch/activities":
         return <ActivitiesPage onNavigate={navigate} />;
-      case "/documents":
-      case "/branch/documents":
-        return <DocumentsPage onNavigate={navigate} user={user} />;
-      case "/commissions":
-      case "/branch/commissions":
-        return <CommissionsPage onNavigate={navigate} user={user} />;
       case "/reports":
       case "/admin/reports":
         return <ReportsPage onNavigate={navigate} />;
