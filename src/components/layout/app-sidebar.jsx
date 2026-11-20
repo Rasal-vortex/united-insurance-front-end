@@ -1,10 +1,18 @@
 import {
-  BadgeCheck, Building2, ChevronRight,
-  FileText, FolderOpen, GitBranch, ShieldCheck,
-  Users, X, Wallet,
-  Activity, BadgeCheck, Building2, CalendarClock, ChevronRight,
-  FileText, GitBranch, LayoutDashboard, ShieldCheck,
-  Users, UserRoundSearch, X,
+  Activity,
+  BadgeCheck,
+  Building2,
+  CalendarClock,
+  ChevronRight,
+  FileText,
+  FolderOpen,
+  GitBranch,
+  LayoutDashboard,
+  ShieldCheck,
+  Users,
+  UserRoundSearch,
+  Wallet,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 
