@@ -2,7 +2,6 @@ import { useState } from "react";
 
 export const SettingsPage = ({ onNavigate }) => {
   const [autoSync, setAutoSync] = useState(true);
-  const [emailAlerts, setEmailAlerts] = useState(true);
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {

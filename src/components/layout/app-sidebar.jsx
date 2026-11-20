@@ -2,6 +2,9 @@ import {
   BadgeCheck, Building2, ChevronRight,
   FileText, FolderOpen, GitBranch, ShieldCheck,
   Users, X, Wallet,
+  Activity, BadgeCheck, Building2, CalendarClock, ChevronRight,
+  FileText, GitBranch, LayoutDashboard, ShieldCheck,
+  Users, UserRoundSearch, X,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -28,9 +31,10 @@ const navigationGroups = [
     ],
   },
   {
-    title: "Policy records",
+    title: "Policies",
     links: [
-      { label: "Documents", href: "/branch/documents", icon: FolderOpen },
+      { label: "Policies", href: "/branch/policies", icon: ShieldCheck },
+      { label: "Renewals", href: "/branch/renewals", icon: CalendarClock },
     ],
   },
 ];
@@ -45,6 +49,9 @@ export const AppSidebar = ({ currentPath, onNavigate, user, mobileOpen = false, 
     "/branch/policies": ["/policies"],
     "/branch/documents": ["/documents"],
     "/branch/finance": ["/finance"],
+    "/branch/renewals": ["/renewals"],
+    "/branch/follow-ups": ["/follow-ups"],
+    "/branch/activities": ["/activities"],
     "/admin/reports": ["/reports"],
   };
   const isActive = (path) => currentPath === path || (aliases[path] || []).includes(currentPath);

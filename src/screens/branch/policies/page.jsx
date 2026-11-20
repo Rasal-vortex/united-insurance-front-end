@@ -259,8 +259,8 @@ export const PoliciesPage = ({ onNavigate, user }) => {
     ["policyNumber", "Policy Number", "text"],
     ["insurer", "Insurer", "text"],
     ["product", "Product", "text"],
-    ["policyType", "Policy Type", "text"],
-    ["premium", "Premium", "number"],
+    ["policyType", "Insurance Type", "select"],
+    ["premium", "Premium / fixed amount (₹)", "number"],
     ["startDate", "Start Date", "date"],
     ["expiryDate", "Expiry Date", "date"],
   ];
@@ -531,7 +531,7 @@ export const PoliciesPage = ({ onNavigate, user }) => {
                 <th className="px-3 py-2">Insurer</th>
                 <th className="px-3 py-2">Product</th>
                 <th className="px-3 py-2">Type</th>
-                <th className="px-3 py-2 text-right">Annual Premium</th>
+                <th className="px-3 py-2 text-right">Premium / amount</th>
                 <th className="px-3 py-2">Start Date</th>
                 <th className="px-3 py-2">Expiry Date</th>
                 <th className="px-3 py-2">Status</th>
@@ -800,6 +800,7 @@ export const PoliciesPage = ({ onNavigate, user }) => {
                   ["Insurance class", selectedPolicy.insuranceClass?.replaceAll("_", " ")],
                   ["Vehicle", selectedPolicy.vehicleNumber ? `${selectedPolicy.vehicleNumber} · ${selectedPolicy.vehicleType || ""}` : null],
                   ["Premium breakdown", selectedPolicy.amountPartOne != null && selectedPolicy.amountPartTwo != null ? `${selectedPolicy.amountPartOne} + ${selectedPolicy.amountPartTwo}` : null],
+                  ["Premium / amount", selectedPolicy.premium],
                   ["Start Date", selectedPolicy.startDate],
                   ["Expiry Date", selectedPolicy.expiryDate],
                   ["Status", selectedPolicy.status],
@@ -833,15 +834,31 @@ export const PoliciesPage = ({ onNavigate, user }) => {
               {editFields.map(([name, label, type]) => (
                 <label key={name} className="flex flex-col gap-1 text-xs font-semibold">
                   {label}
-                  <input
-                    type={type}
-                    min={type === "number" ? "0" : undefined}
-                    step={type === "number" ? "0.01" : undefined}
-                    required
-                    value={editForm[name]}
-                    onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
-                    className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"
-                  />
+                  {type === "select" ? (
+                    <select
+                      required
+                      value={editForm[name]}
+                      onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
+                      className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal"
+                    >
+                      {!["First Class", "Third Party", "Other"].includes(editForm[name]) && editForm[name] && (
+                        <option value={editForm[name]}>{editForm[name]}</option>
+                      )}
+                      <option value="First Class">First Class</option>
+                      <option value="Third Party">Third Party</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  ) : (
+                    <input
+                      type={type}
+                      min={type === "number" ? "0" : undefined}
+                      step={type === "number" ? "0.01" : undefined}
+                      required
+                      value={editForm[name]}
+                      onChange={(event) => setEditForm({ ...editForm, [name]: event.target.value })}
+                      className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal"
+                    />
+                  )}
                 </label>
               ))}
               <label className="flex flex-col gap-1 text-xs font-semibold">Insurance class<select value={editForm.insuranceClass} onChange={(event) => setEditForm({ ...editForm, insuranceClass: event.target.value, vehicleNumber: "", vehicleType: "" })} className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"><option value="FIRST_CLASS">First Class</option><option value="THIRD_PARTY">Third Party</option></select></label>
@@ -887,7 +904,6 @@ export const PoliciesPage = ({ onNavigate, user }) => {
           onCreated={fetchPolicies}
         />
       )}
-
     </div>
   );
 };

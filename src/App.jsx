@@ -6,6 +6,7 @@ import { BranchesPage } from "@/screens/admin/branches/page";
 import { CustomersPage } from "@/screens/branch/customers/page";
 import { StaffPage } from "@/screens/branch/staff/page";
 import { DocumentsPage } from "@/screens/branch/documents/page";
+import { FollowUpsPage } from "@/screens/branch/follow-ups/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
 import { FinancePage } from "@/screens/branch/finance/page";
 import AuthSwitch from "@/components/ui/auth-switch";
@@ -124,6 +125,12 @@ export default function App({ initialPath = "/branch/policies" }) {
       case "/documents":
       case "/branch/documents":
         return <DocumentsPage onNavigate={navigate} user={user} />;
+      case "/follow-ups":
+      case "/branch/follow-ups":
+        return <FollowUpsPage onNavigate={navigate} user={user} />;
+      case "/activities":
+      case "/branch/activities":
+        return <ActivitiesPage onNavigate={navigate} />;
       case "/reports":
       case "/admin/reports":
         return <ReportsPage onNavigate={navigate} user={user} />;

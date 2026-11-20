@@ -29,7 +29,7 @@ export const StaffPage = ({ onNavigate, user }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await staffService.getStaff();
+      const response = await staffService.getStaff({ page: 1, limit: 100 });
       if (!Array.isArray(response?.data)) {
         throw new Error("The staff response did not contain a data array.");
       }
@@ -42,11 +42,6 @@ export const StaffPage = ({ onNavigate, user }) => {
   };
 
   useEffect(() => {
-    const currentUser = getAuthUser();
-    const currentSession = getStoredSession();
-    console.log("[StaffPage] Current Logged-in User Data:", currentUser);
-    console.log("[StaffPage] Full Stored Auth Session:", currentSession);
-
     fetchStaff();
   }, []);
 

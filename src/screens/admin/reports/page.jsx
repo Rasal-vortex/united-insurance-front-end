@@ -25,6 +25,39 @@ export const ReportsPage = ({ onNavigate, user }) => {
   const [financial, setFinancial] = useState(null);
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(false);
+const summaryMetrics = [
+  { key: "customers", label: "Customers" },
+  { key: "leads", label: "Leads" },
+  { key: "policies", label: "Policies" },
+];
+
+const renewalStatuses = [
+  ["UPCOMING", "Upcoming"],
+  ["DUE_SOON", "Due soon"],
+  ["DUE_TODAY", "Due today"],
+  ["EXPIRED", "Expired"],
+  ["RENEWED", "Renewed"],
+  ["NOT_RENEWED", "Not renewed"],
+];
+
+const getPayload = (response) => response?.data ?? response ?? null;
+const getRows = (value) => (Array.isArray(value) ? value : []);
+
+function getStatusMetric(rows, status, field) {
+  const row = rows.find((item) => item?.status === status);
+  const value = Number(row?.[field] ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function formatCount(value) {
+  const count = Number(value);
+  return Number.isFinite(count) ? count.toLocaleString("en-IN") : "—";
+}
+
+export const ReportsPage = () => {
+  const [summary, setSummary] = useState(null);
+  const [renewalReport, setRenewalReport] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const isAdmin = user?.userType === "ADMIN";
 
@@ -38,7 +71,37 @@ export const ReportsPage = ({ onNavigate, user }) => {
     finally { setLoading(false); }
   }, [filters, isAdmin]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (isAdmin) branchService.getBranches({ page: 1, limit: 100 }).then((r) => setBranches(rows(r))).catch(() => {}); }, [isAdmin]);
+ useEffect(() => {
+  if (isAdmin) {
+    branchService
+      .getBranches({ page: 1, limit: 100 })
+      .then((r) => setBranches(rows(r)))
+      .catch(() => {});
+  }
+}, [isAdmin]);
+
+const loadReports = useCallback(async () => {
+  try {
+    setLoading(true);
+    setError(null);
+
+    const [summaryResponse, renewalsResponse] = await Promise.all([
+      dashboardService.getReportsSummary(),
+      dashboardService.getReportsRenewals(),
+    ]);
+
+    setSummary(getPayload(summaryResponse));
+    setRenewalReport(getRows(getPayload(renewalsResponse)));
+  } catch (err) {
+    setError(err?.message || "Could not load report data.");
+  } finally {
+    setLoading(false);
+  }
+}, []);
+
+useEffect(() => {
+  loadReports();
+}, [loadReports]);
 
   const set = (key) => (e) => setFilters((current) => ({ ...current, [key]: e.target.value }));
   const metric = (label, value, isAmount = true) => <article key={label} className="rounded-xl border border-[#e4edf2] bg-white p-4"><h2 className="text-xs font-semibold text-[#5c7481]">{label}</h2><p className="mt-2 text-2xl font-bold text-[#183d50]">{isAmount ? money(value) : Number(value ?? 0).toLocaleString()}</p></article>;

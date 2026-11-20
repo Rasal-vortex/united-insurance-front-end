@@ -20,9 +20,4 @@ export const dashboardService = {
       method: "GET"
     });
   },
-  async getReportsCommissions() {
-    return apiClient("/api/reports/commissions", {
-      method: "GET"
-    });
-  }
 };

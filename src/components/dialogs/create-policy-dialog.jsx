@@ -173,14 +173,14 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
 
             {/* Product */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-[#183d50]">
-                Product Line <span className="text-[#ba1a1a]">*</span>
+              <label className="text-xs font-semibold text-[#302d36]">
+                Product / vehicle category <span className="text-[#ba1a1a]">*</span>
               </label>
               <input
                 type="text"
                 value={formData.product}
                 onChange={update("product")}
-                placeholder="e.g., Comprehensive Auto, Term Life 30Y"
+                placeholder="e.g., Two-wheeler, car, commercial"
                 required
                 className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
               />
@@ -188,14 +188,12 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
 
             {/* Policy Type */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-[#183d50]">
-                Coverage Type <span className="text-[#ba1a1a]">*</span>
+              <label className="text-xs font-semibold text-[#302d36]">
+                Insurance Type <span className="text-[#ba1a1a]">*</span>
               </label>
-              <input
-                type="text"
+              <select
                 value={formData.policyType}
                 onChange={update("policyType")}
-                placeholder="Policy type"
                 required
                 className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
               />

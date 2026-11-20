@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 import { branchService } from "@/services/branch-service";
 import { CreateBranchDialog } from "@/components/dialogs/create-branch-dialog";
 import toast from "react-hot-toast";
+const BRANCH_LIMIT = 13;
 
 export const BranchesPage = ({ onNavigate }) => {
   const [branches, setBranches] = useState([]);
@@ -19,7 +20,7 @@ export const BranchesPage = ({ onNavigate }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient("/api/branches");
+      const response = await apiClient("/api/branches", { method: "GET", params: { page: 1, limit: 100 } });
       const rows = response?.data;
       if (!Array.isArray(rows)) {
         throw new Error("The branches response did not contain a data array.");
