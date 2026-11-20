@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { staffService } from "@/services/staff-service";
 import { getAuthUser, getStoredSession } from "@/lib/auth";
+import toast from "react-hot-toast";
 
 const MOCK_BRANCH_NAMES = ["South Branch", "North Branch"];
 
@@ -103,6 +104,7 @@ export const StaffPage = ({ onNavigate, user }) => {
     };
     if (!input.name || !input.designation || !input.status) {
       setEditError("Name, designation, and status are required.");
+      toast.error("Name, designation, and status are required.");
       return;
     }
     setSavingEdit(true);
@@ -119,6 +121,7 @@ export const StaffPage = ({ onNavigate, user }) => {
       setEditingStaff(null);
     } catch (err) {
       setEditError(err?.message || "Could not update staff.");
+      toast.error(err?.message || "Could not update staff.");
     } finally {
       setSavingEdit(false);
     }
@@ -138,6 +141,7 @@ export const StaffPage = ({ onNavigate, user }) => {
       await fetchStaff();
     } catch (err) {
       setCreateError(err?.message || "Could not create staff.");
+      toast.error(err?.message || "Could not create staff.");
     } finally {
       setCreating(false);
     }
@@ -169,41 +173,41 @@ export const StaffPage = ({ onNavigate, user }) => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#716d78]">
-            <button type="button" onClick={() => onNavigate("/branch/dashboard")} className="hover:text-[#302d36]">Home</button>
+          <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#5c7481]">
+            <button type="button" onClick={() => onNavigate("/branch/policies")} className="hover:text-[#183d50]">Home</button>
             <span aria-hidden="true" className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="font-bold text-[#302d36]">Staff</span>
+            <span className="font-bold text-[#183d50]">Staff</span>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#302d36]">Staff</h1>
-          <p className="mt-1 text-xs text-[#716d78]">Manage staff members in your branch.</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#183d50]">Staff</h1>
+          <p className="mt-1 text-xs text-[#5c7481]">Manage staff members in your branch.</p>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
-        {isBranch && <button type="button" onClick={() => { setCreateError(""); setCreateOpen(true); }} className="inline-flex items-center gap-2 rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff]">
+        {isBranch && <button type="button" onClick={() => { setCreateError(""); setCreateOpen(true); }} className="inline-flex items-center gap-2 rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff]">
           <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
           Add Staff
         </button>}
-        <button type="button" onClick={fetchStaff} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff] disabled:opacity-50">
+        <button type="button" onClick={fetchStaff} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff] disabled:opacity-50">
           <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
           {loading ? "Loading..." : "Refresh"}
         </button></div>
       </header>
 
-      <section className="rounded-xl border border-[#f0eef3] bg-white p-4 shadow-xs">
+      <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
         <label htmlFor="staff-search" className="sr-only">Search staff</label>
-        <input id="staff-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search by name, designation, or status" className="w-full max-w-lg rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-xs text-[#302d36] placeholder:text-[#827e89] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#7054a5]" />
+        <input id="staff-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search by name, designation, or status" className="w-full max-w-lg rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
       </section>
 
       {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
 
-      <section aria-label="Staff directory" className="overflow-hidden rounded-xl border border-[#f0eef3] bg-white shadow-xs">
-        <div className="flex items-center justify-between border-b border-[#f0eef3] px-5 py-4">
-          <h2 className="text-sm font-bold text-[#302d36]">Staff directory</h2>
-          {!loading && <span className="text-xs text-[#716d78]">{filteredStaff.length} shown</span>}
+      <section aria-label="Staff directory" className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white shadow-xs">
+        <div className="flex items-center justify-between border-b border-[#e4edf2] px-5 py-4">
+          <h2 className="text-sm font-bold text-[#183d50]">Staff directory</h2>
+          {!loading && <span className="text-xs text-[#5c7481]">{filteredStaff.length} shown</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="h-10 border-b border-[#f0eef3] bg-[#f7f6f8]/70 text-[11px] font-bold uppercase tracking-wider text-[#716d78]">
+              <tr className="h-10 border-b border-[#e4edf2] bg-[#f4f8fb]/70 text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">
                 <th scope="col" className="px-5 py-2">Name</th>
                 <th scope="col" className="px-5 py-2">Designation</th>
                 <th scope="col" className="px-5 py-2">Branch Name</th>
@@ -211,25 +215,25 @@ export const StaffPage = ({ onNavigate, user }) => {
                 <th scope="col" className="px-5 py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0eef3] text-[#302d36]">
+            <tbody className="divide-y divide-[#e4edf2] text-[#183d50]">
               {loading ? (
-                <tr><td colSpan={5} className="py-10 text-center text-[#827e89]">Loading staff...</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-[#66808e]">Loading staff...</td></tr>
               ) : filteredStaff.length ? filteredStaff.map((member, index) => (
-                <tr key={member.id} className="h-14 hover:bg-[#f7f6f8]/50">
+                <tr key={member.id} className="h-14 hover:bg-[#f4f8fb]/50">
                   <td className="px-5 py-3 font-semibold">{member.name ?? "—"}</td>
                   <td className="px-5 py-3">{member.designation ?? "—"}</td>
                   <td className="px-5 py-3">
                     <span>{member.branchName ?? MOCK_BRANCH_NAMES[index % MOCK_BRANCH_NAMES.length]}</span>
-                    {!member.branchName && <span className="ml-2 rounded bg-[#f7f6f8] px-1.5 py-0.5 text-[10px] font-semibold text-[#6e6a75]">Sample</span>}
+                    {!member.branchName && <span className="ml-2 rounded bg-[#f4f8fb] px-1.5 py-0.5 text-[10px] font-semibold text-[#5c7481]">Sample</span>}
                   </td>
                   <td className="px-5 py-3">{member.status ?? "—"}</td>
                   <td className="px-5 py-3 text-right">
                     <div className="inline-flex gap-2">
-                      <button type="button" onClick={() => openStaffDetails(member)} className="inline-flex items-center gap-1 rounded-md border border-[#e7e4eb] px-2.5 py-1.5 font-semibold text-[#292631] hover:bg-[#f7f6f8]">
+                      <button type="button" onClick={() => openStaffDetails(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
                         <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span>
                         View
                       </button>
-                      {isBranch && <button type="button" onClick={() => openStaffEdit(member)} className="inline-flex items-center gap-1 rounded-md border border-[#e7e4eb] px-2.5 py-1.5 font-semibold text-[#292631] hover:bg-[#f7f6f8]">
+                      {isBranch && <button type="button" onClick={() => openStaffEdit(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
                         <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span>
                         Edit
                       </button>}
@@ -241,7 +245,7 @@ export const StaffPage = ({ onNavigate, user }) => {
                   </td>
                 </tr>
               )) : (
-                <tr><td colSpan={5} className="py-10 text-center text-[#827e89]">{error ? "Staff could not be loaded." : "No staff found."}</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-[#66808e]">{error ? "Staff could not be loaded." : "No staff found."}</td></tr>
               )}
             </tbody>
           </table>
@@ -249,25 +253,25 @@ export const StaffPage = ({ onNavigate, user }) => {
       </section>
 
       {selectedStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#292631]/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !detailLoading) setSelectedStaff(null); }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#183d50]/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !detailLoading) setSelectedStaff(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="staff-detail-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 id="staff-detail-title" className="text-lg font-bold text-[#302d36]">Staff details</h2>
+                <h2 id="staff-detail-title" className="text-lg font-bold text-[#183d50]">Staff details</h2>
               </div>
-              <button type="button" onClick={() => setSelectedStaff(null)} disabled={detailLoading} aria-label="Close staff details" className="rounded p-1 text-[#6e6a75] hover:bg-[#f7f6f8] disabled:opacity-50">
+              <button type="button" onClick={() => setSelectedStaff(null)} disabled={detailLoading} aria-label="Close staff details" className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50">
                 <span aria-hidden="true" className="material-symbols-outlined">close</span>
               </button>
             </div>
-            {detailLoading ? <p className="py-4 text-sm text-[#827e89]">Loading staff details...</p> : (
+            {detailLoading ? <p className="py-4 text-sm text-[#66808e]">Loading staff details...</p> : (
               <>
                 {detailError && <div role="alert" className="mb-4 rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-3 text-sm text-[#93000a]">{detailError}</div>}
                 <dl className="grid grid-cols-1 gap-4 text-sm">
-                  <div><dt className="text-xs font-semibold text-[#6e6a75]">Name</dt><dd className="mt-1 text-[#302d36]">{selectedStaff.name ?? "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-[#6e6a75]">Designation</dt><dd className="mt-1 text-[#302d36]">{selectedStaff.designation ?? "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-[#6e6a75]">Status</dt><dd className="mt-1 text-[#302d36]">{selectedStaff.status ?? "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-[#6e6a75]">Phone</dt><dd className="mt-1 text-[#302d36]">{selectedStaff.phone ?? "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-[#6e6a75]">Email</dt><dd className="mt-1 text-[#302d36]">{selectedStaff.email ?? "—"}</dd></div>
+                  <div><dt className="text-xs font-semibold text-[#5c7481]">Name</dt><dd className="mt-1 text-[#183d50]">{selectedStaff.name ?? "—"}</dd></div>
+                  <div><dt className="text-xs font-semibold text-[#5c7481]">Designation</dt><dd className="mt-1 text-[#183d50]">{selectedStaff.designation ?? "—"}</dd></div>
+                  <div><dt className="text-xs font-semibold text-[#5c7481]">Status</dt><dd className="mt-1 text-[#183d50]">{selectedStaff.status ?? "—"}</dd></div>
+                  <div><dt className="text-xs font-semibold text-[#5c7481]">Phone</dt><dd className="mt-1 text-[#183d50]">{selectedStaff.phone ?? "—"}</dd></div>
+                  <div><dt className="text-xs font-semibold text-[#5c7481]">Email</dt><dd className="mt-1 text-[#183d50]">{selectedStaff.email ?? "—"}</dd></div>
                 </dl>
               </>
             )}
@@ -276,18 +280,18 @@ export const StaffPage = ({ onNavigate, user }) => {
       )}
 
       {editingStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#292631]/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingEdit && !editLoading) setEditingStaff(null); }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#183d50]/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingEdit && !editLoading) setEditingStaff(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="edit-staff-title" className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 id="edit-staff-title" className="text-lg font-bold text-[#302d36]">Edit staff member</h2>
-                <p className="mt-1 text-xs text-[#6e6a75]">Update staff details</p>
+                <h2 id="edit-staff-title" className="text-lg font-bold text-[#183d50]">Edit staff member</h2>
+                <p className="mt-1 text-xs text-[#5c7481]">Update staff details</p>
               </div>
-              <button type="button" onClick={() => setEditingStaff(null)} disabled={savingEdit || editLoading} aria-label="Close staff edit form" className="rounded p-1 text-[#6e6a75] hover:bg-[#f7f6f8] disabled:opacity-50">
+              <button type="button" onClick={() => setEditingStaff(null)} disabled={savingEdit || editLoading} aria-label="Close staff edit form" className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50">
                 <span aria-hidden="true" className="material-symbols-outlined">close</span>
               </button>
             </div>
-            {editLoading ? <p className="py-4 text-sm text-[#827e89]">Loading staff details...</p> : (
+            {editLoading ? <p className="py-4 text-sm text-[#66808e]">Loading staff details...</p> : (
               <form onSubmit={saveStaff} className="flex flex-col gap-4">
                 {editError && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-3 text-sm text-[#93000a]">{editError}</div>}
                 {[
@@ -297,14 +301,14 @@ export const StaffPage = ({ onNavigate, user }) => {
                   ["email", "Email", "email"],
                   ["status", "Status", "text"],
                 ].map(([key, label, type]) => (
-                  <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-[#302d36]">
+                  <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-[#183d50]">
                     {label}
-                    <input type={type} value={editForm[key]} onChange={(event) => setEditForm((form) => ({ ...form, [key]: event.target.value }))} required={key === "name" || key === "designation" || key === "status"} className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#7054a5]" />
+                    <input type={type} value={editForm[key]} onChange={(event) => setEditForm((form) => ({ ...form, [key]: event.target.value }))} required={key === "name" || key === "designation" || key === "status"} className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
                   </label>
                 ))}
                 <div className="mt-2 flex justify-end gap-2">
-                  <button type="button" onClick={() => setEditingStaff(null)} disabled={savingEdit} className="rounded-lg border border-[#e7e4eb] px-4 py-2 text-xs font-semibold text-[#292631] disabled:opacity-50">Cancel</button>
-                  <button type="submit" disabled={savingEdit} className="rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff] disabled:opacity-50">{savingEdit ? "Saving..." : "Save changes"}</button>
+                  <button type="button" onClick={() => setEditingStaff(null)} disabled={savingEdit} className="rounded-lg border border-[#d8e5ec] px-4 py-2 text-xs font-semibold text-[#183d50] disabled:opacity-50">Cancel</button>
+                  <button type="submit" disabled={savingEdit} className="rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff] disabled:opacity-50">{savingEdit ? "Saving..." : "Save changes"}</button>
                 </div>
               </form>
             )}
@@ -312,14 +316,14 @@ export const StaffPage = ({ onNavigate, user }) => {
         </div>
       )}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#292631]/50 p-4" role="presentation">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#183d50]/50 p-4" role="presentation">
           <section role="dialog" aria-modal="true" className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-[#302d36]">Add staff member</h2>
-            <p className="mt-1 text-xs text-[#6e6a75]">Add a staff member to your branch.</p>
+            <h2 className="text-lg font-bold text-[#183d50]">Add staff member</h2>
+            <p className="mt-1 text-xs text-[#5c7481]">Add a staff member to your branch.</p>
             <form onSubmit={createStaff} className="mt-5 flex flex-col gap-3">
               {createError && <div role="alert" className="rounded-lg bg-[#fff4f2] p-3 text-sm text-[#93000a]">{createError}</div>}
-              {[['name','Name','text'],['phone','Phone','tel'],['email','Email','email'],['designation','Designation','text']].map(([key,label,type]) => <label key={key} className="flex flex-col gap-1 text-xs font-semibold">{label}<input type={type} value={createForm[key]} onChange={(event) => setCreateForm((form) => ({ ...form, [key]: event.target.value }))} className="rounded-lg border border-[#e7e4eb] bg-[#f7f6f8] px-3 py-2 text-sm font-normal" required={key === 'name' || key === 'phone'} /></label>)}
-              <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCreateOpen(false)} className="rounded-lg border border-[#e7e4eb] px-4 py-2 text-xs font-semibold">Cancel</button><button type="submit" disabled={creating} className="rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff]">{creating ? 'Creating...' : 'Create staff'}</button></div>
+              {[['name','Name','text'],['phone','Phone','tel'],['email','Email','email'],['designation','Designation','text']].map(([key,label,type]) => <label key={key} className="flex flex-col gap-1 text-xs font-semibold">{label}<input type={type} value={createForm[key]} onChange={(event) => setCreateForm((form) => ({ ...form, [key]: event.target.value }))} className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal" required={key === 'name' || key === 'phone'} /></label>)}
+              <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCreateOpen(false)} className="rounded-lg border border-[#d8e5ec] px-4 py-2 text-xs font-semibold">Cancel</button><button type="submit" disabled={creating} className="rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff]">{creating ? 'Creating...' : 'Create staff'}</button></div>
             </form>
           </section>
         </div>

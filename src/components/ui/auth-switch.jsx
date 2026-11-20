@@ -47,37 +47,37 @@ export default function AuthSwitch({ initialMode = "admin", onSuccess, onNavigat
     }
   };
 
-  return <main className="auth-switch flex min-h-screen items-center justify-center bg-[#f5f5f7] p-3 sm:p-5">
+  return <main className="auth-switch flex min-h-screen items-center justify-center bg-[#f4f8fb] p-3 sm:p-5">
     <style>{`
       .auth-switch, .auth-switch * { box-sizing: border-box; }
       .auth-switch .auth-container { position:relative; isolation:isolate; width:100%; max-width:960px; min-height:590px; overflow:hidden; border:0; border-radius:22px; background:#fff; box-shadow:0 25px 50px rgba(25,22,48,.22); }
-      .auth-switch .auth-container::before { content:""; position:absolute; z-index:1; top:-10%; right:48%; width:2000px; height:2000px; border-radius:50%; transform:translateY(-50%); background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); transition:transform 1.2s ease-in-out, right 1.2s ease-in-out, background 1s ease; }
-      .auth-switch .auth-container.branch-mode::before { right:52%; transform:translate(100%,-50%); background:linear-gradient(135deg,#358acb 0%,#5358b5 100%); }
+      .auth-switch .auth-container::before { content:""; position:absolute; z-index:1; top:-10%; right:48%; width:2000px; height:2000px; border-radius:50%; transform:translateY(-50%); background:linear-gradient(135deg,#075778 0%,#075778 100%); transition:transform 1.2s ease-in-out, right 1.2s ease-in-out, background 1s ease; }
+      .auth-switch .auth-container.branch-mode::before { right:52%; transform:translate(100%,-50%); background:linear-gradient(135deg,#0b789b 0%,#075778 100%); }
       .auth-switch .forms-container { position:absolute; inset:0; z-index:4; pointer-events:none; }
-      .auth-switch .auth-watermark { position:absolute; top:50%; z-index:0; width:245px; height:245px; transform:translateY(-50%); color:#7650b5; opacity:.055; pointer-events:none; }
+      .auth-switch .auth-watermark { position:absolute; top:50%; z-index:0; width:245px; height:245px; transform:translateY(-50%); color:#075778; opacity:.055; pointer-events:none; }
       .auth-switch .auth-watermark svg { width:100%; height:100%; stroke-width:1.05; }
       .auth-switch .admin-watermark { right:3%; }
-      .auth-switch .branch-watermark { left:3%; color:#358acb; }
+      .auth-switch .branch-watermark { left:3%; color:#0b789b; }
       .auth-switch .signin-signup { position:absolute; z-index:1; top:50%; left:75%; width:50%; padding:0 44px; transform:translate(-50%,-50%); transition:left .9s .25s ease-in-out; }
       .auth-switch .auth-form { pointer-events:auto; }
       .auth-switch .branch-mode .signin-signup { left:25%; }
       .auth-switch .auth-form { display:flex; width:100%; flex-direction:column; align-items:center; justify-content:center; }
-      .auth-switch .auth-title { margin:0 0 6px; color:#302d36; font-size:30px; font-weight:700; letter-spacing:-.04em; }
-      .auth-switch .auth-subtitle { margin:0 0 22px; color:#77737e; font-size:12px; text-align:center; }
-      .auth-switch .input-field { display:grid; width:100%; max-width:370px; height:48px; grid-template-columns:42px 1fr; align-items:center; margin:7px 0; padding:0 12px 0 4px; border:1px solid transparent; border-radius:999px; background:#f1f0f3; transition:background .2s,border-color .2s,box-shadow .2s; }
-      .auth-switch .input-field:focus-within { border-color:#8585e8; background:#fff; box-shadow:0 0 0 3px rgba(102,126,234,.12); }
-      .auth-switch .input-field svg { justify-self:center; color:#77737e; }
-      .auth-switch .input-field input { width:100%; height:100%; border:0; outline:0; background:transparent; color:#302d36; font-size:13px; }
+      .auth-switch .auth-title { margin:0 0 6px; color:#183d50; font-size:30px; font-weight:700; letter-spacing:-.04em; }
+      .auth-switch .auth-subtitle { margin:0 0 22px; color:#5c7481; font-size:12px; text-align:center; }
+      .auth-switch .input-field { display:grid; width:100%; max-width:370px; height:48px; grid-template-columns:42px 1fr; align-items:center; margin:7px 0; padding:0 12px 0 4px; border:1px solid transparent; border-radius:999px; background:#edf4f8; transition:background .2s,border-color .2s,box-shadow .2s; }
+      .auth-switch .input-field:focus-within { border-color:#3c859f; background:#fff; box-shadow:0 0 0 3px rgba(102,126,234,.12); }
+      .auth-switch .input-field svg { justify-self:center; color:#5c7481; }
+      .auth-switch .input-field input { width:100%; height:100%; border:0; outline:0; background:transparent; color:#183d50; font-size:13px; }
       .auth-switch .password-field { grid-template-columns:42px minmax(0,1fr) 34px; }
-      .auth-switch .password-toggle { display:grid; width:28px; height:28px; place-items:center; border:0; border-radius:50%; background:transparent; color:#77737e; cursor:pointer; }
-      .auth-switch .password-toggle:hover { background:rgba(48,45,54,.07); color:#302d36; }
-      .auth-switch .password-toggle:focus-visible { outline:2px solid #8585e8; outline-offset:1px; }
+      .auth-switch .password-toggle { display:grid; width:28px; height:28px; place-items:center; border:0; border-radius:50%; background:transparent; color:#5c7481; cursor:pointer; }
+      .auth-switch .password-toggle:hover { background:rgba(48,45,54,.07); color:#183d50; }
+      .auth-switch .password-toggle:focus-visible { outline:2px solid #3c859f; outline-offset:1px; }
       .auth-switch .input-field input:-webkit-autofill,
       .auth-switch .input-field input:-webkit-autofill:hover,
-      .auth-switch .input-field input:-webkit-autofill:focus { -webkit-text-fill-color:#302d36; -webkit-box-shadow:0 0 0 1000px #f1f0f3 inset; box-shadow:0 0 0 1000px #f1f0f3 inset; transition:background-color 9999s ease-out; }
-      .auth-switch .input-field input::placeholder { color:#96929c; }
-      .auth-switch .login-button { width:100%; max-width:370px; min-height:46px; margin-top:15px; border:0; border-radius:999px; background:linear-gradient(100deg,#667eea,#7650b5); color:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:transform .2s,box-shadow .2s,opacity .2s; }
-      .auth-switch .branch-mode .login-button { background:linear-gradient(100deg,#358acb,#5358b5); }
+      .auth-switch .input-field input:-webkit-autofill:focus { -webkit-text-fill-color:#183d50; -webkit-box-shadow:0 0 0 1000px #edf4f8 inset; box-shadow:0 0 0 1000px #edf4f8 inset; transition:background-color 9999s ease-out; }
+      .auth-switch .input-field input::placeholder { color:#8096a1; }
+      .auth-switch .login-button { width:100%; max-width:370px; min-height:46px; margin-top:15px; border:0; border-radius:999px; background:linear-gradient(100deg,#075778,#075778); color:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:transform .2s,box-shadow .2s,opacity .2s; }
+      .auth-switch .branch-mode .login-button { background:linear-gradient(100deg,#0b789b,#075778); }
       .auth-switch .login-button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 6px 16px rgba(90,86,180,.25); }
       .auth-switch .login-button:disabled { cursor:wait; opacity:.65; }
       .auth-switch .auth-error { width:100%; max-width:370px; margin-bottom:10px; border:1px solid #f1d3d0; border-radius:10px; background:#fff5f3; padding:10px 12px; color:#93000a; font-size:12px; }
@@ -109,7 +109,7 @@ export default function AuthSwitch({ initialMode = "admin", onSuccess, onNavigat
         .auth-switch .panel p { margin-bottom:9px; font-size:11px; }
         .auth-switch .panel-button { min-height:32px; }
         .auth-switch .signin-signup, .auth-switch .branch-mode .signin-signup { top:190px; left:0; width:100%; padding:36px 30px 25px; transform:none; transition:none; }
-        .auth-switch .mobile-switch { display:block; margin-top:14px; border:0; background:none; color:#625d69; font-size:11px; cursor:pointer; }
+        .auth-switch .mobile-switch { display:block; margin-top:14px; border:0; background:none; color:#526b78; font-size:11px; cursor:pointer; }
       }
       @media (max-width:420px) {
         .auth-switch .auth-container { min-height:660px; border-radius:18px; }

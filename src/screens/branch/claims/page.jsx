@@ -64,22 +64,22 @@ export const ClaimsPage = ({ onNavigate, user }) => {
     switch (status) {
       case "APPROVED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#7054a5] text-[#ffffff]">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#075778] text-[#ffffff]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#ffffff]" />
             APPROVED
           </span>
         );
       case "UNDER_REVIEW":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#cadeff] text-[#061c35]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6e6a75]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#e4f1f7] text-[#164156]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5c7481]" />
             UNDER_REVIEW
           </span>
         );
       case "REPORTED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#ebe5f4] text-[#061c35]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6e6a75]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#e4f1f7] text-[#164156]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5c7481]" />
             REPORTED
           </span>
         );
@@ -92,14 +92,14 @@ export const ClaimsPage = ({ onNavigate, user }) => {
         );
       case "SETTLED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#f7f6f8] text-[#716d78]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#827e89]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#f4f8fb] text-[#5c7481]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#66808e]" />
             SETTLED
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-md bg-[#f7f6f8] px-2.5 py-1 text-[11px] font-bold uppercase text-[#716d78]">
+          <span className="inline-flex items-center rounded-md bg-[#f4f8fb] px-2.5 py-1 text-[11px] font-bold uppercase text-[#5c7481]">
             {status || "—"}
           </span>
         );
@@ -149,15 +149,15 @@ export const ClaimsPage = ({ onNavigate, user }) => {
     <div className="px-4 lg:px-8 py-6 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1 text-[#716d78] text-xs font-semibold">
-            <span className="hover:text-[#302d36] cursor-pointer" onClick={() => onNavigate("/branch/dashboard")}>
+          <div className="flex items-center gap-1 text-[#5c7481] text-xs font-semibold">
+            <span className="hover:text-[#183d50] cursor-pointer" onClick={() => onNavigate("/branch/dashboard")}>
               Home
             </span>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
-            <span className="text-[#302d36] font-bold">Claims</span>
+            <span className="text-[#183d50] font-bold">Claims</span>
           </div>
-          <h1 className="text-3xl font-bold text-[#302d36] tracking-tight">Claims</h1>
-          <p className="text-sm text-[#716d78] max-w-2xl">
+          <h1 className="text-3xl font-bold text-[#183d50] tracking-tight">Claims</h1>
+          <p className="text-sm text-[#5c7481] max-w-2xl">
             Review claim details and keep claim statuses up to date.
           </p>
         </div>
@@ -165,16 +165,16 @@ export const ClaimsPage = ({ onNavigate, user }) => {
           <button
             type="button"
             onClick={handleExportClaims}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#f0eef3] shadow-xs hover:bg-[#f7f6f8] text-[#302d36] text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#e4edf2] shadow-xs hover:bg-[#f4f8fb] text-[#183d50] text-xs font-bold transition-all cursor-pointer"
           >
-            <span className="material-symbols-outlined text-base text-[#716d78]">ios_share</span>
+            <span className="material-symbols-outlined text-base text-[#5c7481]">ios_share</span>
             <span>Export Claims</span>
           </button>
           {isBranch && (
             <button
               type="button"
               onClick={() => setCreateClaimModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7054a5] text-[#ffffff] hover:opacity-95 shadow-sm text-xs font-bold transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#075778] text-[#ffffff] hover:opacity-95 shadow-sm text-xs font-bold transition-all cursor-pointer"
             >
               <span className="material-symbols-outlined text-base">add_circle</span>
               <span>+ File New Claim</span>
@@ -184,71 +184,71 @@ export const ClaimsPage = ({ onNavigate, user }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="p-5 rounded-xl bg-white border border-[#f0eef3] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div className="p-5 rounded-xl bg-white border border-[#e4edf2] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#cadeff] animate-pulse" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#716d78]">Pending Review</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#e4f1f7] animate-pulse" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Pending Review</span>
             </div>
-            <span className="material-symbols-outlined text-[#6e6a75] text-xl">pending_actions</span>
+            <span className="material-symbols-outlined text-[#5c7481] text-xl">pending_actions</span>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl text-[#302d36] font-bold tabular-nums">{pendingClaims.length}</span>
-              <span className="text-sm text-[#716d78] font-medium">Claims</span>
+              <span className="text-3xl text-[#183d50] font-bold tabular-nums">{pendingClaims.length}</span>
+              <span className="text-sm text-[#5c7481] font-medium">Claims</span>
             </div>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-base text-[#6e6a75] font-bold">{amountTotal(pendingClaims)}</span>
-              <span className="text-xs text-[#827e89]">Amount on this page</span>
+              <span className="text-base text-[#5c7481] font-bold">{amountTotal(pendingClaims)}</span>
+              <span className="text-xs text-[#66808e]">Amount on this page</span>
             </div>
           </div>
         </div>
 
-        <div className="p-5 rounded-xl bg-white border border-[#f0eef3] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div className="p-5 rounded-xl bg-white border border-[#e4edf2] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#7054a5]" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#716d78]">Approved claims</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#075778]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Approved claims</span>
             </div>
-            <span className="material-symbols-outlined text-[#7054a5] text-xl">account_balance</span>
+            <span className="material-symbols-outlined text-[#075778] text-xl">account_balance</span>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl text-[#302d36] font-bold tabular-nums">{approvedClaims.length}</span>
-              <span className="text-sm text-[#716d78] font-medium">Claims</span>
+              <span className="text-3xl text-[#183d50] font-bold tabular-nums">{approvedClaims.length}</span>
+              <span className="text-sm text-[#5c7481] font-medium">Claims</span>
             </div>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-base text-[#7054a5] font-bold">{amountTotal(approvedClaims)}</span>
-              <span className="text-xs text-[#827e89]">Amount on this page</span>
+              <span className="text-base text-[#075778] font-bold">{amountTotal(approvedClaims)}</span>
+              <span className="text-xs text-[#66808e]">Amount on this page</span>
             </div>
           </div>
         </div>
 
-        <div className="p-5 rounded-xl bg-white border border-[#f0eef3] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div className="p-5 rounded-xl bg-white border border-[#e4edf2] shadow-xs flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#4f627e]" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#716d78]">Settled claims</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#526b78]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Settled claims</span>
             </div>
-            <span className="material-symbols-outlined text-[#292631] text-xl">fact_check</span>
+            <span className="material-symbols-outlined text-[#183d50] text-xl">fact_check</span>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl text-[#302d36] font-bold tabular-nums">{settledClaims.length}</span>
-              <span className="text-sm text-[#716d78] font-medium">Claims</span>
+              <span className="text-3xl text-[#183d50] font-bold tabular-nums">{settledClaims.length}</span>
+              <span className="text-sm text-[#5c7481] font-medium">Claims</span>
             </div>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-base text-[#302d36] font-bold">{amountTotal(settledClaims)}</span>
-              <span className="text-xs text-[#827e89]">Amount on this page</span>
+              <span className="text-base text-[#183d50] font-bold">{amountTotal(settledClaims)}</span>
+              <span className="text-xs text-[#66808e]">Amount on this page</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 p-4 bg-white border border-[#f0eef3] rounded-xl shadow-xs">
+      <div className="flex flex-col gap-3 p-4 bg-white border border-[#e4edf2] rounded-xl shadow-xs">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-lg">
-            <span className="material-symbols-outlined absolute left-3 top-2.5 text-[#827e89] text-lg">search</span>
+            <span className="material-symbols-outlined absolute left-3 top-2.5 text-[#66808e] text-lg">search</span>
             <input
               type="text"
               value={searchTerm}
@@ -259,7 +259,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 }
               }}
               placeholder="Search claims"
-              className="w-full pl-9 pr-4 py-2 bg-[#f7f6f8] border border-[#e7e4eb] rounded-lg text-xs text-[#302d36] placeholder:text-[#827e89] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#7054a5]"
+              className="w-full pl-9 pr-4 py-2 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -267,18 +267,18 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               <select
                 value=""
                 disabled
-                className="appearance-none bg-[#f7f6f8] border border-[#e7e4eb] pl-3 pr-8 py-2 rounded-lg text-xs font-semibold text-[#302d36] focus:outline-none cursor-pointer"
+                className="appearance-none bg-[#f4f8fb] border border-[#d8e5ec] pl-3 pr-8 py-2 rounded-lg text-xs font-semibold text-[#183d50] focus:outline-none cursor-pointer"
               >
                 <option value="">Policy type filter unavailable</option>
               </select>
-              <span className="material-symbols-outlined absolute right-2 top-2.5 text-[#716d78] text-base pointer-events-none">
+              <span className="material-symbols-outlined absolute right-2 top-2.5 text-[#5c7481] text-base pointer-events-none">
                 expand_more
               </span>
             </div>
-            <div className="flex items-center bg-[#f7f6f8] border border-[#e7e4eb] px-3 py-2 rounded-lg gap-2 cursor-default text-[#302d36]">
-              <span className="material-symbols-outlined text-sm text-[#716d78]">calendar_today</span>
+            <div className="flex items-center bg-[#f4f8fb] border border-[#d8e5ec] px-3 py-2 rounded-lg gap-2 cursor-default text-[#183d50]">
+              <span className="material-symbols-outlined text-sm text-[#5c7481]">calendar_today</span>
               <span className="text-xs font-medium">Date filter unavailable</span>
-              <span className="material-symbols-outlined text-xs text-[#716d78]">arrow_drop_down</span>
+              <span className="material-symbols-outlined text-xs text-[#5c7481]">arrow_drop_down</span>
             </div>
             <button
               type="button"
@@ -287,7 +287,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 setSelectedStatus("ALL");
                 setPage(1);
               }}
-              className="p-2 text-[#716d78] hover:text-[#302d36] rounded-lg hover:bg-[#f7f6f8] border border-[#e7e4eb] transition-colors"
+              className="p-2 text-[#5c7481] hover:text-[#183d50] rounded-lg hover:bg-[#f4f8fb] border border-[#d8e5ec] transition-colors"
               title="Clear Filters"
             >
               <span className="material-symbols-outlined text-base">filter_alt_off</span>
@@ -295,8 +295,8 @@ export const ClaimsPage = ({ onNavigate, user }) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-2 border-t border-[#f0eef3]">
-          <span className="text-[11px] text-[#716d78] font-bold uppercase mr-2 shrink-0">Filter Status:</span>
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-2 border-t border-[#e4edf2]">
+          <span className="text-[11px] text-[#5c7481] font-bold uppercase mr-2 shrink-0">Filter Status:</span>
           {["ALL", "OPEN", "REPORTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "SETTLED"].map((st) => (
             <button
               key={st}
@@ -307,8 +307,8 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               }}
               className={`px-3 py-1 rounded-md text-xs font-bold transition-all shrink-0 ${
                 selectedStatus === st
-                  ? "bg-[#292631] text-white shadow-xs"
-                  : "bg-[#f7f6f8] text-[#716d78] hover:bg-[#ebe5f4]"
+                  ? "bg-[#183d50] text-white shadow-xs"
+                  : "bg-[#f4f8fb] text-[#5c7481] hover:bg-[#e4f1f7]"
               }`}
             >
               {st} {selectedStatus === "ALL" && st === "ALL" ? `(${total})` : ""}
@@ -323,11 +323,11 @@ export const ClaimsPage = ({ onNavigate, user }) => {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-xs border border-[#f0eef3] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-xl shadow-xs border border-[#e4edf2] overflow-hidden flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#f7f6f8]/70 text-[#716d78] text-[11px] font-bold uppercase tracking-wider h-10 border-b border-[#f0eef3]">
+              <tr className="bg-[#f4f8fb]/70 text-[#5c7481] text-[11px] font-bold uppercase tracking-wider h-10 border-b border-[#e4edf2]">
                 <th className="px-5 py-2">Claim Number</th>
                 <th className="px-5 py-2">Customer</th>
                 <th className="px-5 py-2">Related Policy</th>
@@ -337,59 +337,59 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 <th className="px-5 py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0eef3] text-xs text-[#302d36]">
+            <tbody className="divide-y divide-[#e4edf2] text-xs text-[#183d50]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#827e89]">
-                    <span className="material-symbols-outlined text-3xl animate-spin text-[#7054a5]">refresh</span>
+                  <td colSpan={7} className="py-12 text-center text-[#66808e]">
+                    <span className="material-symbols-outlined text-3xl animate-spin text-[#075778]">refresh</span>
                     <p className="mt-2 text-xs">Loading queue adjudication records...</p>
                   </td>
                 </tr>
               ) : claims.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#827e89]">
-                    <span className="material-symbols-outlined text-4xl text-[#827e89]">fact_check</span>
-                    <p className="mt-2 text-sm font-semibold text-[#302d36]">No claims matching filters</p>
+                  <td colSpan={7} className="py-12 text-center text-[#66808e]">
+                    <span className="material-symbols-outlined text-4xl text-[#66808e]">fact_check</span>
+                    <p className="mt-2 text-sm font-semibold text-[#183d50]">No claims matching filters</p>
                   </td>
                 </tr>
               ) : (
                 claims.map((c) => (
                   <tr
                     key={c.id}
-                    className="hover:bg-[#f7f6f8]/50 transition-colors group cursor-pointer"
+                    className="hover:bg-[#f4f8fb]/50 transition-colors group cursor-pointer"
                     onClick={() => handleOpenDetail(c)}
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[#7054a5] text-base">
+                        <span className="material-symbols-outlined text-[#075778] text-base">
                           {getPolicyTypeIcon(c.policyProduct)}
                         </span>
-                        <span className="font-mono font-bold text-[#302d36] group-hover:text-[#7054a5] transition-colors">
+                        <span className="font-mono font-bold text-[#183d50] group-hover:text-[#075778] transition-colors">
                           {c.claimNumber || "—"}
                         </span>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#cadeff] flex items-center justify-center text-[#061c35] text-xs font-bold">
+                        <div className="w-8 h-8 rounded-full bg-[#e4f1f7] flex items-center justify-center text-[#164156] text-xs font-bold">
                           {c.customerName ? getInitials(c.customerName) : "—"}
                         </div>
                         <div className="flex flex-col">
-                          <span className="font-semibold text-[#302d36] leading-tight truncate">
+                          <span className="font-semibold text-[#183d50] leading-tight truncate">
                             {c.customerName || "—"}
                           </span>
-                          <span className="text-[11px] text-[#827e89]">{c.customerPhone || "—"}</span>
+                          <span className="text-[11px] text-[#66808e]">{c.customerPhone || "—"}</span>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex flex-col">
-                        <span className="font-mono font-bold text-[#302d36]">{c.policyNumber || "—"}</span>
-                        <span className="text-[11px] text-[#716d78] truncate">{c.policyProduct || "—"}</span>
+                        <span className="font-mono font-bold text-[#183d50]">{c.policyNumber || "—"}</span>
+                        <span className="text-[11px] text-[#5c7481] truncate">{c.policyProduct || "—"}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-[#716d78]">{formatDate(c.claimDate)}</td>
-                    <td className="px-5 py-3.5 text-right font-mono font-bold text-[#302d36] text-sm tabular-nums">
+                    <td className="px-5 py-3.5 text-[#5c7481]">{formatDate(c.claimDate)}</td>
+                    <td className="px-5 py-3.5 text-right font-mono font-bold text-[#183d50] text-sm tabular-nums">
                       {formatCurrency(c.amount)}
                     </td>
                     <td className="px-5 py-3.5 text-center">{getStatusBadge(c.status)}</td>
@@ -399,7 +399,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                           type="button"
                           onClick={() => handleOpenDetail(c)}
                           title="View Claim Details"
-                          className="p-1 rounded-md hover:bg-[#f7f6f8] text-[#716d78] transition-colors"
+                          className="p-1 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                         >
                           <span className="material-symbols-outlined text-lg">visibility</span>
                         </button>
@@ -410,12 +410,12 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                             title="Claim actions"
                             aria-label="Claim actions"
                             aria-expanded={openActionId === c.id}
-                            className="p-1 rounded-md hover:bg-[#f7f6f8] text-[#716d78] transition-colors"
+                            className="p-1 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                           >
                             <span className="material-symbols-outlined text-lg">more_vert</span>
                           </button>
                           {openActionId === c.id && (
-                            <div className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-[#f0eef3] bg-white py-1 text-left shadow-xl">
+                            <div className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-[#e4edf2] bg-white py-1 text-left shadow-xl">
                               {isBranch && (
                                 <button
                                   type="button"
@@ -423,7 +423,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                                     setOpenActionId(null);
                                     handleOpenDetail(c, "edit");
                                   }}
-                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#302d36] hover:bg-[#f7f6f8]"
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#183d50] hover:bg-[#f4f8fb]"
                                 >
                                   <span className="material-symbols-outlined text-base">edit</span>
                                   Edit claim status
@@ -435,7 +435,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                                   setOpenActionId(null);
                                   handleOpenDetail(c);
                                 }}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#302d36] hover:bg-[#f7f6f8]"
+                                className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#183d50] hover:bg-[#f4f8fb]"
                               >
                                 <span className="material-symbols-outlined text-base">visibility</span>
                                 View details
@@ -452,20 +452,20 @@ export const ClaimsPage = ({ onNavigate, user }) => {
           </table>
         </div>
 
-        <div className="px-5 py-3 bg-[#f7f6f8]/70 border-t border-[#f0eef3] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#716d78]">
+        <div className="px-5 py-3 bg-[#f4f8fb]/70 border-t border-[#e4edf2] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5c7481]">
           <div className="flex items-center gap-3">
             <span>
-              Showing <strong className="text-[#302d36] font-bold">{claims.length}</strong> of{" "}
-              <strong className="text-[#302d36] font-bold">{total}</strong> claims
+              Showing <strong className="text-[#183d50] font-bold">{claims.length}</strong> of{" "}
+              <strong className="text-[#183d50] font-bold">{total}</strong> claims
             </span>
-            <span className="hidden md:inline-block w-1.5 h-1.5 rounded-full bg-[#e7e4eb]" />
+            <span className="hidden md:inline-block w-1.5 h-1.5 rounded-full bg-[#d8e5ec]" />
           </div>
           <div className="flex items-center gap-1 select-none">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-2.5 py-1.5 rounded-md bg-white border border-[#e7e4eb] text-[#716d78] hover:bg-[#f7f6f8] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
+              className="px-2.5 py-1.5 rounded-md bg-white border border-[#d8e5ec] text-[#5c7481] hover:bg-[#f4f8fb] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
             >
               <span className="material-symbols-outlined text-xs">arrow_back</span> Prev
             </button>
@@ -473,7 +473,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               type="button"
               onClick={() => setPage(1)}
               className={`w-7 h-7 rounded-md text-xs font-bold flex items-center justify-center ${
-                page === 1 ? "bg-[#292631] text-white shadow-xs" : "bg-white border border-[#e7e4eb] text-[#302d36]"
+                page === 1 ? "bg-[#183d50] text-white shadow-xs" : "bg-white border border-[#d8e5ec] text-[#183d50]"
               }`}
             >
               1
@@ -483,7 +483,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 type="button"
                 onClick={() => setPage(2)}
                 className={`w-7 h-7 rounded-md text-xs font-bold flex items-center justify-center ${
-                  page === 2 ? "bg-[#292631] text-white shadow-xs" : "bg-white border border-[#e7e4eb] text-[#302d36]"
+                  page === 2 ? "bg-[#183d50] text-white shadow-xs" : "bg-white border border-[#d8e5ec] text-[#183d50]"
                 }`}
               >
                 2
@@ -494,7 +494,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 type="button"
                 onClick={() => setPage(3)}
                 className={`w-7 h-7 rounded-md text-xs font-bold flex items-center justify-center ${
-                  page === 3 ? "bg-[#292631] text-white shadow-xs" : "bg-white border border-[#e7e4eb] text-[#302d36]"
+                  page === 3 ? "bg-[#183d50] text-white shadow-xs" : "bg-white border border-[#d8e5ec] text-[#183d50]"
                 }`}
               >
                 3
@@ -505,7 +505,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                 type="button"
                 onClick={() => setPage(4)}
                 className={`w-7 h-7 rounded-md text-xs font-bold flex items-center justify-center ${
-                  page === 4 ? "bg-[#292631] text-white shadow-xs" : "bg-white border border-[#e7e4eb] text-[#302d36]"
+                  page === 4 ? "bg-[#183d50] text-white shadow-xs" : "bg-white border border-[#d8e5ec] text-[#183d50]"
                 }`}
               >
                 4
@@ -515,7 +515,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-2.5 py-1.5 rounded-md bg-white border border-[#e7e4eb] text-[#302d36] hover:bg-[#f7f6f8] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
+              className="px-2.5 py-1.5 rounded-md bg-white border border-[#d8e5ec] text-[#183d50] hover:bg-[#f4f8fb] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
             >
               Next <span className="material-symbols-outlined text-xs">arrow_forward</span>
             </button>

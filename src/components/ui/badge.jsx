@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 const variants = {
-  upcoming: "border-[#e6dcf2] bg-[#f5f0fa] text-[#62488d]",
-  due: "border-[#e6dcf2] bg-[#eee7f7] text-[#574078]",
+  upcoming: "border-[#e4f1f7] bg-[#eaf4f8] text-[#064968]",
+  due: "border-[#e4f1f7] bg-[#eaf4f8] text-[#174b64]",
   overdue: "border-[#f0d8d6] bg-[#fff5f4] text-[#9d4641]",
 };
 

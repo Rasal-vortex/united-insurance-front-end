@@ -1,4 +1,5 @@
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/toast-provider";
 
 export const metadata = {
   title: "United Insurance CRM",
@@ -21,7 +22,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#f8f7f9] text-[#302d36] font-sans antialiased">{children}</body>
+      <body className="bg-[#f1f6fa] text-[#183d50] font-sans antialiased"><ToastProvider>{children}</ToastProvider></body>
     </html>
   );
 }

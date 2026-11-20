@@ -1,26 +1,20 @@
 "use client";
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { DashboardPage } from "@/screens/branch/dashboard/page";
 import { PoliciesPage } from "@/screens/branch/policies/page";
-import { ClaimsPage } from "@/screens/branch/claims/page";
 import { BranchesPage } from "@/screens/admin/branches/page";
 import { CustomersPage } from "@/screens/branch/customers/page";
-import { LeadsPage } from "@/screens/branch/leads/page";
-import { RenewalsPage } from "@/screens/branch/renewals/page";
 import { StaffPage } from "@/screens/branch/staff/page";
-import { FollowUpsPage } from "@/screens/branch/follow-ups/page";
 import { DocumentsPage } from "@/screens/branch/documents/page";
-import { CommissionsPage } from "@/screens/branch/commissions/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
-import { ActivitiesPage } from "@/screens/branch/activities/page";
+import { FinancePage } from "@/screens/branch/finance/page";
 import AuthSwitch from "@/components/ui/auth-switch";
 import { getStoredSession, clearStoredSession } from "@/lib/auth";
 import { canAccessRoute } from "@/lib/permissions";
 
-export default function App({ initialPath = "/branch/dashboard" }) {
+export default function App({ initialPath = "/branch/policies" }) {
   const [currentPath, setCurrentPath] = useState(
-    initialPath === "/" ? "/branch/dashboard" : initialPath
+    initialPath === "/" ? "/branch/policies" : initialPath
   );
   const [user, setUser] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
@@ -31,7 +25,7 @@ export default function App({ initialPath = "/branch/dashboard" }) {
     setSessionReady(true);
 
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || "/branch/dashboard");
+      setCurrentPath(window.location.pathname || "/branch/policies");
     };
     const handleAuthChange = () => {
       const session = getStoredSession();
@@ -62,7 +56,7 @@ export default function App({ initialPath = "/branch/dashboard" }) {
 
   const handleLoginSuccess = (authenticatedUser) => {
     setUser(authenticatedUser);
-    navigate(authenticatedUser?.userType === "ADMIN" ? "/admin/dashboard" : "/branch/dashboard");
+    navigate(authenticatedUser?.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
   };
 
   const isLoginPath =
@@ -78,9 +72,19 @@ export default function App({ initialPath = "/branch/dashboard" }) {
     if (sessionReady && !user && !isLoginPath) {
       navigate(adminLoginRequired ? "/auth/admin-login" : "/auth/branch-login");
     } else if (sessionReady && user && !canAccessRoute(user.userType, currentPath)) {
-      navigate(user.userType === "ADMIN" ? "/admin/dashboard" : "/branch/dashboard");
+      navigate(user.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
     }
   }, [sessionReady, user, currentPath, isLoginPath, adminLoginRequired]);
+
+  useEffect(() => {
+    const removedApiPaths = new Set([
+      "/", "/dashboard", "/branch/dashboard", "/admin/dashboard",
+      "/leads", "/branch/leads", "/renewals", "/branch/renewals",
+      "/claims", "/branch/claims", "/follow-ups", "/branch/follow-ups",
+      "/activities", "/branch/activities", "/commissions", "/branch/commissions",
+    ]);
+    if (removedApiPaths.has(currentPath)) navigate(user?.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
+  }, [currentPath, user]);
 
   if (!sessionReady) return null;
 
@@ -104,50 +108,30 @@ export default function App({ initialPath = "/branch/dashboard" }) {
 
   const renderContent = () => {
     switch (currentPath) {
-      case "/":
-      case "/dashboard":
-      case "/branch/dashboard":
-      case "/admin/dashboard":
-        return <DashboardPage onNavigate={navigate} user={user} />;
       case "/policies":
       case "/branch/policies":
         return <PoliciesPage onNavigate={navigate} user={user} />;
-      case "/claims":
-      case "/branch/claims":
-        return <ClaimsPage onNavigate={navigate} user={user} />;
       case "/branches":
       case "/admin/branches":
         return <BranchesPage onNavigate={navigate} />;
       case "/customers":
       case "/branch/customers":
         return <CustomersPage onNavigate={navigate} user={user} />;
-      case "/leads":
-      case "/branch/leads":
-        return <LeadsPage onNavigate={navigate} user={user} />;
-      case "/renewals":
-      case "/branch/renewals":
-        return <RenewalsPage onNavigate={navigate} />;
       case "/staff":
       case "/branch/staff":
       case "/staff-management":
         return <StaffPage onNavigate={navigate} user={user} />;
-      case "/follow-ups":
-      case "/branch/follow-ups":
-        return <FollowUpsPage onNavigate={navigate} user={user} />;
-      case "/activities":
-      case "/branch/activities":
-        return <ActivitiesPage onNavigate={navigate} />;
       case "/documents":
       case "/branch/documents":
         return <DocumentsPage onNavigate={navigate} user={user} />;
-      case "/commissions":
-      case "/branch/commissions":
-        return <CommissionsPage onNavigate={navigate} user={user} />;
       case "/reports":
       case "/admin/reports":
-        return <ReportsPage onNavigate={navigate} />;
+        return <ReportsPage onNavigate={navigate} user={user} />;
+      case "/finance":
+      case "/branch/finance":
+        return <FinancePage onNavigate={navigate} />;
       default:
-        return <DashboardPage onNavigate={navigate} />;
+        return user?.userType === "ADMIN" ? <ReportsPage onNavigate={navigate} user={user} /> : <PoliciesPage onNavigate={navigate} user={user} />;
     }
   };
 

@@ -65,7 +65,7 @@ export async function apiClient(endpoint, options = {}) {
         response.status,
         errorData.error || `HTTP_${response.status}`,
         errorData.message || `Request failed with status ${response.status}`,
-        errorData.fieldErrors
+        errorData.fieldErrors || errorData.errors
       );
     }
     if (response.status === 204) {

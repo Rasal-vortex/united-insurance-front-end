@@ -17,7 +17,6 @@ export const documentService = {
     formData.append("type", input.type);
     if (input.customerId) formData.append("customerId", input.customerId);
     if (input.policyId) formData.append("policyId", input.policyId);
-    if (input.claimId) formData.append("claimId", input.claimId);
     return apiClient("/api/documents/upload", {
       method: "POST",
       body: formData

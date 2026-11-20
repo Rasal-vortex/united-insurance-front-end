@@ -127,10 +127,10 @@ export const DashboardPage = ({ onNavigate, user }) => {
     {error && <div role="alert" className="rounded-md border border-[#efd5d4] bg-[#fff8f7] px-3.5 py-3 text-[12px] text-[#a13e3a]">{error}</div>}
 
     <section aria-label="Dashboard metrics" aria-busy={loading} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {countRows.map((row, rowIndex) => <div key={`metric-row-${rowIndex}`} className="col-span-full grid grid-cols-1 gap-2 rounded-lg border border-[#e9e7ec] bg-[#f1edf5] p-2.5 shadow-[0_1px_3px_rgba(34,26,45,0.035)] sm:grid-cols-2 xl:grid-cols-4">
+      {countRows.map((row, rowIndex) => <div key={`metric-row-${rowIndex}`} className="col-span-full grid grid-cols-1 gap-2 rounded-lg border border-[#d6e3ea] bg-[#f1f6fa] p-2.5 shadow-[0_1px_3px_rgba(34,26,45,0.035)] sm:grid-cols-2 xl:grid-cols-4">
         {row.map(({ key, label, icon: Icon, value }) => <article key={key} className="flex min-h-[54px] min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[#8064aa]"><Icon aria-hidden="true" size={15} strokeWidth={1.8} /></span>
-          <div className="min-w-0"><h2 className="truncate text-[10px] font-medium leading-4 text-[#625d69]">{label}</h2>{loading ? <Skeleton className="mt-0.5 h-4 w-12" /> : <p className="truncate text-[17px] font-semibold leading-5 tracking-[-0.025em] tabular-nums text-[#302d36]">{value}</p>}</div>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-[#064968]"><Icon aria-hidden="true" size={15} strokeWidth={1.8} /></span>
+          <div className="min-w-0"><h2 className="truncate text-[10px] font-medium leading-4 text-[#526b78]">{label}</h2>{loading ? <Skeleton className="mt-0.5 h-4 w-12" /> : <p className="truncate text-[17px] font-semibold leading-5 tracking-[-0.025em] tabular-nums text-[#183d50]">{value}</p>}</div>
         </article>)}
       </div>)}
     </section>
@@ -139,16 +139,16 @@ export const DashboardPage = ({ onNavigate, user }) => {
    
 
       <Card className="min-w-0 overflow-hidden">
-        <CardHeader className="flex items-center justify-between gap-3"><div><h2 className="text-[14px] font-semibold text-[#393640]">Upcoming renewals</h2><p className="mt-1 text-[11px] text-[#77737e]">Next policies due</p></div><a href="/branch/renewals" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onNavigate("/branch/renewals"); } }} className="shrink-0 rounded-sm text-[11px] font-medium text-[#7054a5] hover:text-[#574078] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7054a5]">View all</a></CardHeader>
-        <div className="divide-y divide-[#efedf1] px-4">
+        <CardHeader className="flex items-center justify-between gap-3"><div><h2 className="text-[14px] font-semibold text-[#365668]">Upcoming renewals</h2><p className="mt-1 text-[11px] text-[#5c7481]">Next policies due</p></div><a href="/branch/renewals" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onNavigate("/branch/renewals"); } }} className="shrink-0 rounded-sm text-[11px] font-medium text-[#075778] hover:text-[#174b64] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075778]">View all</a></CardHeader>
+        <div className="divide-y divide-[#e4edf2] px-4">
           {renewalsLoading ? Array.from({ length: 4 }, (_, index) => <div key={index} className="flex min-h-[62px] items-center justify-between gap-3"><div className="space-y-2"><Skeleton className="h-3.5 w-32" /><Skeleton className="h-3 w-28" /></div><Skeleton className="h-5 w-16 rounded-full" /></div>)
-            : renewalsError ? <div role="alert" className="flex min-h-[248px] flex-col items-center justify-center px-4 text-center"><p className="text-[12px] text-[#a13e3a]">{renewalsError}</p><button type="button" onClick={retryRenewals} className="mt-2 text-[11px] font-medium text-[#7054a5] underline-offset-2 hover:underline">Try again</button></div>
+            : renewalsError ? <div role="alert" className="flex min-h-[248px] flex-col items-center justify-center px-4 text-center"><p className="text-[12px] text-[#a13e3a]">{renewalsError}</p><button type="button" onClick={retryRenewals} className="mt-2 text-[11px] font-medium text-[#075778] underline-offset-2 hover:underline">Try again</button></div>
               : upcomingRenewals.length ? upcomingRenewals.slice(0, 4).map((renewal, index) => {
                 const policy = policiesById.get(String(renewal.policyId));
                 const daysRemaining = getDaysRemaining(renewal.dueDate);
                 const statusVariant = daysRemaining < 0 ? "overdue" : daysRemaining === 0 ? "due" : "upcoming";
                 return <div key={`${renewal.id || renewal.policyId || "renewal"}-${index}`} className="flex min-h-[62px] items-center justify-between gap-3 py-2.5">
-                  <div className="min-w-0"><p className="truncate text-[12px] font-semibold text-[#393640]">{policy?.policyNumber || "Policy renewal"}</p><p className="mt-1 truncate text-[10px] text-[#77737e]">Due {formatDate(renewal.dueDate)} <span className="px-0.5 text-[#c1bdc6]">·</span> {formatDaysRemaining(daysRemaining)}</p></div>
+                  <div className="min-w-0"><p className="truncate text-[12px] font-semibold text-[#365668]">{policy?.policyNumber || "Policy renewal"}</p><p className="mt-1 truncate text-[10px] text-[#5c7481]">Due {formatDate(renewal.dueDate)} <span className="px-0.5 text-[#aac0cb]">·</span> {formatDaysRemaining(daysRemaining)}</p></div>
                   <Badge variant={statusVariant} className="shrink-0">{String(renewal.status || "Upcoming").toLowerCase() === "upcoming" ? "Upcoming" : renewal.status}</Badge>
                 </div>;
               })

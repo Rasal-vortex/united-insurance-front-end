@@ -1,133 +1,54 @@
 import { useCallback, useEffect, useState } from "react";
-import { dashboardService } from "@/services/dashboard-service";
+import { reportService } from "@/services/report-service";
+import { branchService } from "@/services/branch-service";
 
-const summaryMetrics = [
-  { key: "grossWrittenPremium", label: "Gross written premium" },
-  { key: "claimPayoutTotal", label: "Claim payout total" },
-  { key: "activePoliciesCount", label: "Active policies" },
-  { key: "claimsCount", label: "Claims" },
-  { key: "conversionRate", label: "Conversion rate", format: "percent" },
-  { key: "lapseRate", label: "Lapse rate", format: "percent" },
-];
-
-const displayValue = (value, format) => {
-  if (typeof value !== "number") return "—";
-  return format === "percent" ? `${value}%` : value.toLocaleString();
+const unwrap = (r) => r?.data ?? r;
+const rows = (r) => { const d = unwrap(r); return Array.isArray(d) ? d : d?.records ?? d?.items ?? d?.rows ?? []; };
+const money = (v) => `₹${Number(v ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const emptyFilters = { from: "", to: "", branchId: "", category: "", insuranceClass: "", status: "" };
+const dateInputValue = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+const getLast30Days = () => {
+  const to = new Date();
+  const from = new Date(to);
+  from.setDate(from.getDate() - 29);
+  return { ...emptyFilters, from: dateInputValue(from), to: dateInputValue(to) };
 };
 
-const getPayload = (response) => response?.data ?? response ?? null;
-
-export const ReportsPage = ({ onNavigate }) => {
-  const [summary, setSummary] = useState(null);
-  const [renewalReport, setRenewalReport] = useState(null);
-  const [commissionReport, setCommissionReport] = useState(null);
-  const [loading, setLoading] = useState(true);
+export const ReportsPage = ({ onNavigate, user }) => {
+  const [filters, setFilters] = useState(() => user?.userType === "ADMIN" ? getLast30Days() : emptyFilters);
+  const [statusRows, setStatusRows] = useState([]);
+  const [financial, setFinancial] = useState(null);
+  const [branches, setBranches] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const isAdmin = user?.userType === "ADMIN";
 
-  const fetchReports = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v).map(([k, v]) => [k, ["from", "to"].includes(k) ? new Date(v).toISOString() : v]));
     try {
-      const [summaryResponse, renewalsResponse, commissionsResponse] = await Promise.all([
-        dashboardService.getReportsSummary(),
-        dashboardService.getReportsRenewals(),
-        dashboardService.getReportsCommissions(),
-      ]);
-      setSummary(getPayload(summaryResponse));
-      setRenewalReport(getPayload(renewalsResponse));
-      setCommissionReport(getPayload(commissionsResponse));
-    } catch (err) {
-      setError(err?.message || "Could not load report data.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      const [statusResponse, financialResponse] = await Promise.all([reportService.getStatus(params), reportService.getFinancial({ from: params.from, to: params.to, ...(isAdmin && params.branchId ? { branchId: params.branchId } : {}) })]);
+      setStatusRows(rows(statusResponse)); setFinancial(unwrap(financialResponse));
+    } catch (err) { setError(err?.message || "Could not load reports. Check that the backend exposes the current reports API."); }
+    finally { setLoading(false); }
+  }, [filters, isAdmin]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (isAdmin) branchService.getBranches({ page: 1, limit: 100 }).then((r) => setBranches(rows(r))).catch(() => {}); }, [isAdmin]);
 
-  useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
+  const set = (key) => (e) => setFilters((current) => ({ ...current, [key]: e.target.value }));
+  const metric = (label, value, isAmount = true) => <article key={label} className="rounded-xl border border-[#e4edf2] bg-white p-4"><h2 className="text-xs font-semibold text-[#5c7481]">{label}</h2><p className="mt-2 text-2xl font-bold text-[#183d50]">{isAmount ? money(value) : Number(value ?? 0).toLocaleString()}</p></article>;
 
-  return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#716d78]">
-            <button type="button" onClick={() => onNavigate("/admin/branches")} className="hover:text-[#302d36]">Administration</button>
-            <span aria-hidden="true" className="material-symbols-outlined text-[13px]">chevron_right</span>
-            <span className="font-bold text-[#302d36]">Reports</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#302d36]">Reports</h1>
-          <p className="mt-1 text-xs text-[#716d78]">{summary?.period ? `${summary.period} · ` : ""}View summary, renewal, and commission figures.</p>
-        </div>
-        <button type="button" onClick={fetchReports} disabled={loading} className="inline-flex items-center gap-2 self-start rounded-lg bg-[#7054a5] px-4 py-2 text-xs font-bold text-[#ffffff] transition-opacity hover:opacity-90 disabled:opacity-60 sm:self-auto">
-          <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
-          {loading ? "Loading..." : "Refresh"}
-        </button>
-      </header>
-
-      {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
-
-      <section aria-label="Summary report" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {summaryMetrics.map(({ key, label, format }) => (
-          <article key={key} className="rounded-xl border border-[#f0eef3] bg-white p-5 shadow-xs">
-            <h2 className="text-xs font-bold uppercase text-[#716d78]">{label}</h2>
-            <p className="mt-2 text-3xl font-bold tabular-nums text-[#302d36]">{loading ? "..." : displayValue(summary?.[key], format)}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="overflow-hidden rounded-xl border border-[#f0eef3] bg-white shadow-xs">
-        <div className="border-b border-[#f0eef3] p-4">
-          <h2 className="text-sm font-bold text-[#302d36]">Branch performance</h2>
-          <p className="mt-1 text-[11px] text-[#716d78]">Policy and claim activity across branches.</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead><tr className="h-10 border-b border-[#f0eef3] bg-[#f7f6f8]/70 text-[11px] font-bold uppercase tracking-wider text-[#716d78]">
-              <th scope="col" className="px-5 py-2">Branch</th><th scope="col" className="px-5 py-2">Code</th><th scope="col" className="px-5 py-2 text-right">Active policies</th><th scope="col" className="px-5 py-2 text-right">GWP</th><th scope="col" className="px-5 py-2 text-right">Claims</th>
-            </tr></thead>
-            <tbody className="divide-y divide-[#f0eef3]">
-              {loading ? <tr><td colSpan={5} className="py-8 text-center text-[#827e89]">Loading branch performance...</td></tr> : Array.isArray(summary?.branchesPerformance) && summary.branchesPerformance.length ? summary.branchesPerformance.map((branch, index) => (
-                <tr key={`${branch.code ?? "branch"}-${index}`} className="h-12 hover:bg-[#f7f6f8]/50">
-                  <td className="px-5 py-3 font-semibold text-[#302d36]">{branch.branchName ?? "—"}</td><td className="px-5 py-3 font-mono text-[#292631]">{branch.code ?? "—"}</td><td className="px-5 py-3 text-right font-bold tabular-nums text-[#302d36]">{displayValue(branch.activePolicies)}</td><td className="px-5 py-3 text-right font-mono font-bold tabular-nums text-[#302d36]">{displayValue(branch.gwp)}</td><td className="px-5 py-3 text-right font-bold tabular-nums text-[#302d36]">{displayValue(branch.claims)}</td>
-                </tr>
-              )) : <tr><td colSpan={5} className="py-8 text-center text-[#827e89]">No branch performance rows returned.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <ReportMetrics title="Renewals" period={renewalReport?.period} loading={loading} data={renewalReport} metrics={[
-          { key: "upcomingCount", label: "Upcoming renewals" },
-          { key: "renewalRate", label: "Renewal rate", format: "percent" },
-          { key: "projectedVolume", label: "Projected volume" },
-        ]} />
-        <ReportMetrics title="Commissions" period={commissionReport?.period} loading={loading} data={commissionReport} metrics={[
-          { key: "paidTotal", label: "Paid total" },
-          { key: "pendingTotal", label: "Pending total" },
-          { key: "averageRate", label: "Average rate", format: "percent" },
-        ]} />
-      </section>
-    </div>
-  );
+  return <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 lg:px-8">
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><button type="button" onClick={() => onNavigate(isAdmin ? "/admin/branches" : "/branch/policies")} className="text-xs text-[#5c7481]">{isAdmin ? "Administration" : "Workspace"} / Reports</button><h1 className="mt-1 text-2xl font-bold text-[#183d50]">Status and financial reports</h1><p className="mt-1 text-sm text-[#5c7481]">Policy status, customer balances, collections, and operating expenses.</p></div><button type="button" onClick={load} disabled={loading} className="rounded-lg bg-[#075778] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{loading ? "Loading…" : "Refresh reports"}</button></header>
+    <section aria-label="Report filters" className="grid gap-3 rounded-xl border border-[#e4edf2] bg-white p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"><label className="text-xs font-semibold">From<input type="date" value={filters.from} onChange={set("from")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm" /></label><label className="text-xs font-semibold">To<input type="date" value={filters.to} onChange={set("to")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm" /></label>{isAdmin && <label className="text-xs font-semibold">Branch<select value={filters.branchId} onChange={set("branchId")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"><option value="">All branches</option>{branches.map((b)=><option key={b.id} value={b.id}>{b.name || b.branchName || b.code}</option>)}</select></label>}<label className="text-xs font-semibold">Customer category<select value={filters.category} onChange={set("category")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"><option value="">All</option><option value="UNITED_PARTY">United Party</option><option value="THIRD_PARTY">Third Party</option></select></label><label className="text-xs font-semibold">Insurance class<select value={filters.insuranceClass} onChange={set("insuranceClass")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"><option value="">All</option><option value="FIRST_CLASS">First Class</option><option value="THIRD_PARTY">Third Party</option></select></label><label className="text-xs font-semibold">Policy status<select value={filters.status} onChange={set("status")} className="mt-1 h-10 w-full rounded-lg border px-3 text-sm"><option value="">All</option><option value="ACTIVE">Active</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option></select></label></section>
+    {error && <div role="alert" className="rounded-lg border border-[#f2b8b5] bg-[#fff4f2] p-3 text-sm text-[#93000a]">{error}</div>}
+    <section aria-label="Financial totals" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{["charges", "customerPayments", "customerCredits", "policyPremiums", "policyAmountPartOne", "policyAmountPartTwo", "operatingExpenses", "netCashFlow"].map((key) => metric(({charges:"Charges",customerPayments:"Customer payments",customerCredits:"Customer credits",policyPremiums:"Policy premiums",policyAmountPartOne:"Premium part one",policyAmountPartTwo:"Premium part two",operatingExpenses:"Operating expenses",netCashFlow:"Net cash flow"})[key], financial?.[key]))}</section>
+    <p className="-mt-3 text-xs text-[#5c7481]">Net cash flow is customer payments minus recorded operating expenses; it is not a formal profit calculation.</p>
+    <section className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white"><div className="border-b border-[#e4edf2] p-4"><h2 className="font-bold text-[#183d50]">Policy and customer status</h2><p className="mt-1 text-xs text-[#5c7481]">{statusRows.length} rows{loading ? " · updating" : ""}</p></div><div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="bg-[#f4f8fb] text-xs text-[#5c7481]"><tr>{["Policy", "Customer", "Mobile", "Category", "Class", "Vehicle", "Status", "Outstanding"].map((x)=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{statusRows.map((r)=><tr key={r.policyId || `${r.customerId}-${r.policyNumber}`} className="border-t"><td className="p-3 font-semibold">{r.policyNumber || "—"}<div className="text-xs font-normal text-[#5c7481]">{money(r.amount)}</div></td><td className="p-3">{r.name || "—"}</td><td className="p-3">{r.mobileNumber || "—"}</td><td className="p-3">{r.customerCategory?.replaceAll("_", " ") || "—"}</td><td className="p-3">{r.insuranceClass?.replaceAll("_", " ") || "—"}</td><td className="p-3">{r.vehicleNumber ? `${r.vehicleNumber} · ${r.vehicleCategory || ""}` : "—"}</td><td className="p-3">{r.policyStatus || "—"}</td><td className="p-3">{money(r.outstandingBalance)}</td></tr>)}{!loading && !statusRows.length && <tr><td colSpan="8" className="p-10 text-center text-[#5c7481]">No status rows match these filters.</td></tr>}</tbody></table></div></section>
+  </div>;
 };
-
-function ReportMetrics({ title, period, loading, data, metrics }) {
-  return (
-    <section className="rounded-xl border border-[#f0eef3] bg-white p-5 shadow-xs">
-      <div className="mb-4 border-b border-[#f0eef3] pb-3">
-        <h2 className="text-sm font-bold text-[#302d36]">{title}</h2>
-        <p className="mt-1 text-[11px] text-[#716d78]">{period ?? "—"}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {metrics.map(({ key, label, format }) => (
-          <div key={key} className="rounded-lg bg-[#f7f6f8]/70 p-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-wide text-[#716d78]">{label}</h3>
-            <p className="mt-2 text-xl font-bold tabular-nums text-[#302d36]">{loading ? "..." : displayValue(data?.[key], format)}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}

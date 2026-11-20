@@ -8,12 +8,14 @@ export const PERMISSIONS = {
 };
 
 const ADMIN_ONLY_PATHS = new Set(["/admin/branches", "/branches"]);
+const BRANCH_ONLY_PATHS = new Set(["/branch/finance", "/finance"]);
 const ADMIN_LOGIN_PATHS = new Set(["/auth/admin-login", "/(auth)/admin-login"]);
 const BRANCH_LOGIN_PATHS = new Set(["/auth/branch-login", "/(auth)/branch-login"]);
 
 export function canAccessRoute(userType, pathname) {
   if (userType !== "ADMIN" && userType !== "BRANCH") return false;
   if (ADMIN_ONLY_PATHS.has(pathname)) return userType === "ADMIN";
+  if (BRANCH_ONLY_PATHS.has(pathname)) return userType === "BRANCH";
   if (ADMIN_LOGIN_PATHS.has(pathname)) return userType === "ADMIN";
   if (BRANCH_LOGIN_PATHS.has(pathname)) return userType === "BRANCH";
   return true;

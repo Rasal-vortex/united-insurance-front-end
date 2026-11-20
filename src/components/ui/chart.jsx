@@ -16,8 +16,8 @@ export function ChartTooltipContent({ active, payload, label, config }) {
   const series = payload[0];
   const title = config[series.dataKey]?.label || series.name;
 
-  return <div className="min-w-32 rounded-md border border-[#e9e7ec] bg-white px-3 py-2 shadow-md">
-    <p className="text-[11px] text-[#77737e]">{label}</p>
-    <p className="mt-1 text-xs font-semibold text-[#302d36]">{series.value} {title?.toLowerCase()}</p>
+  return <div className="min-w-32 rounded-md border border-[#d6e3ea] bg-white px-3 py-2 shadow-md">
+    <p className="text-[11px] text-[#5c7481]">{label}</p>
+    <p className="mt-1 text-xs font-semibold text-[#183d50]">{series.value} {title?.toLowerCase()}</p>
   </div>;
 }
