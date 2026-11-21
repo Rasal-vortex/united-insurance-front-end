@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
 import { customerService } from "@/services/customer-service";
 import { policyService } from "@/services/policy-service";
+import { insurerService } from "@/services/insurer-service";
 import toast from "react-hot-toast";
 
 export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
   const [customers, setCustomers] = useState([]);
+  const [insurers, setInsurers] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
+  const [loadingInsurers, setLoadingInsurers] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     customerId: "",
     policyNumber: "",
-    insurer: "",
+    insurerType: "UNITED",
+    insurerId: "",
     product: "",
-    policyType: "",
     premium: "",
     startDate: "",
     expiryDate: "",
@@ -38,6 +41,18 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
         })
         .catch(() => {})
         .finally(() => setLoadingCustomers(false));
+
+      setLoadingInsurers(true);
+      insurerService
+        .getInsurers({ page: 1, limit: 100, isActive: true })
+        .then((res) => {
+          setInsurers(Array.isArray(res?.data) ? res.data : []);
+        })
+        .catch((err) => {
+          setInsurers([]);
+          toast.error(err?.message || "Could not load insurers.");
+        })
+        .finally(() => setLoadingInsurers(false));
     }
   }, [isOpen]);
 
@@ -53,6 +68,10 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     }
     if (!formData.policyNumber) {
       toast.error("Policy number is required.");
+      return;
+    }
+    if (formData.insurerType === "THIRD_PARTY" && !formData.insurerId) {
+      toast.error("Please select an insurer for a third-party policy.");
       return;
     }
     if (formData.insuranceClass === "FIRST_CLASS" && (!formData.vehicleNumber.trim() || !formData.vehicleType.trim())) {
@@ -71,9 +90,10 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     }
     try {
       setSubmitting(true);
-      const { vehicleNumber, vehicleType, amountPartOne, amountPartTwo, ...base } = formData;
+      const { vehicleNumber, vehicleType, amountPartOne, amountPartTwo, insurerId, ...base } = formData;
       const payload = {
         ...base,
+        ...(formData.insurerType === "THIRD_PARTY" ? { insurerId } : {}),
         premium: Number(formData.premium),
         startDate: new Date(formData.startDate).toISOString(),
         expiryDate: new Date(formData.expiryDate).toISOString(),
@@ -156,21 +176,6 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
               />
             </div>
 
-            {/* Insurer */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-[#183d50]">
-                Underwriting Insurer <span className="text-[#ba1a1a]">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.insurer}
-                onChange={update("insurer")}
-                placeholder="Enter insurer name"
-                required
-                className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
-              />
-            </div>
-
             {/* Product */}
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[#302d36]">
@@ -186,18 +191,44 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
               />
             </div>
 
-            {/* Policy Type */}
+            {/* Insurer Type */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-[#302d36]">
+              <label className="text-xs font-semibold text-[#183d50]">
                 Insurance Type <span className="text-[#ba1a1a]">*</span>
               </label>
               <select
-                value={formData.policyType}
-                onChange={update("policyType")}
+                value={formData.insurerType}
+                onChange={(event) => setFormData({ ...formData, insurerType: event.target.value, insurerId: "" })}
                 required
                 className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
-              />
+              >
+                <option value="UNITED">United</option>
+                <option value="THIRD_PARTY">Third Party insurer</option>
+              </select>
             </div>
+
+            {formData.insurerType === "UNITED" ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-[#183d50]">Insurer</span>
+                <div className="flex h-10 items-center rounded-lg border border-[#d8e5ec] bg-[#eaf3f7] px-3 text-sm font-medium text-[#183d50]">United Insurance</div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-[#183d50]" htmlFor="third-party-insurer">Insurer <span className="text-[#ba1a1a]">*</span></label>
+                <select
+                  id="third-party-insurer"
+                  value={formData.insurerId}
+                  onChange={update("insurerId")}
+                  required
+                  disabled={loadingInsurers || insurers.length === 0}
+                  className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white disabled:opacity-60"
+                >
+                  <option value="">{loadingInsurers ? "Loading insurers..." : insurers.length ? "Select an insurer" : "No active insurers available"}</option>
+                  {insurers.map((insurer) => <option key={insurer.id} value={insurer.id}>{insurer.name}</option>)}
+                </select>
+                {!loadingInsurers && insurers.length === 0 && <span className="text-[11px] text-[#ba1a1a]">Ask an administrator to add an active insurer first.</span>}
+              </div>
+            )}
 
             {/* Premium */}
             <div className="flex flex-col gap-1">

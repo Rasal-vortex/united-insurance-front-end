@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { branchService } from "@/services/branch-service";
 import { CreateBranchDialog } from "@/components/dialogs/create-branch-dialog";
+import { TablePagination } from "@/components/ui/table-pagination";
 import toast from "react-hot-toast";
-const BRANCH_LIMIT = 13;
+const PAGE_SIZE = 10;
 
 export const BranchesPage = ({ onNavigate }) => {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [editingBranch, setEditingBranch] = useState(null);
   const [editForm, setEditForm] = useState({ name: "", code: "", status: "" });
   const [editError, setEditError] = useState("");
@@ -20,12 +24,14 @@ export const BranchesPage = ({ onNavigate }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient("/api/branches", { method: "GET", params: { page: 1, limit: 100 } });
+      const response = await apiClient("/api/branches", { method: "GET", params: { page, limit: PAGE_SIZE, search: searchTerm.trim() } });
       const rows = response?.data;
       if (!Array.isArray(rows)) {
         throw new Error("The branches response did not contain a data array.");
       }
       setBranches(rows);
+      setTotal(Number(response?.meta?.total ?? rows.length));
+      setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(rows.length / PAGE_SIZE))));
     } catch (err) {
       setError(err?.message || "Could not load branches.");
     } finally {
@@ -35,14 +41,14 @@ export const BranchesPage = ({ onNavigate }) => {
 
   useEffect(() => {
     fetchBranches();
-  }, []);
+  }, [page, searchTerm]);
 
   const query = searchTerm.trim().toLowerCase();
-  const filteredBranches = branches.filter((branch) =>
+  const filteredBranches = searchTerm.trim() ? branches.filter((branch) =>
     [branch.name, branch.code].some((value) =>
       typeof value === "string" && value.toLowerCase().includes(query),
     ),
-  );
+  ) : branches;
 
   const exportBranches = () => {
     const headers = ["name", "code", "status"];
@@ -131,7 +137,7 @@ export const BranchesPage = ({ onNavigate }) => {
         <label htmlFor="branch-search" className="sr-only">Search branches by name or code</label>
         <div className="relative flex max-w-lg items-center">
           <span aria-hidden="true" className="material-symbols-outlined pointer-events-none absolute left-3 text-lg text-[#66808e]">search</span>
-          <input id="branch-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search by branch name or code" className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-4 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
+          <input id="branch-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search by branch name or code" className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-4 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
         </div>
       </section>
 
@@ -140,7 +146,7 @@ export const BranchesPage = ({ onNavigate }) => {
       <section aria-label="Branches" className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white shadow-xs">
         <div className="flex items-center justify-between border-b border-[#e4edf2] px-5 py-4">
           <h2 className="text-sm font-bold text-[#183d50]">Branch directory</h2>
-          {!loading && <span className="text-xs text-[#5c7481]">{filteredBranches.length} shown</span>}
+          {!loading && <span className="text-xs text-[#5c7481]">{total} branches</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
@@ -173,6 +179,7 @@ export const BranchesPage = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
+        <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />
       </section>
 
       {editingBranch && (

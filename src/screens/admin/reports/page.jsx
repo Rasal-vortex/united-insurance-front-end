@@ -2,19 +2,24 @@ import { useCallback, useEffect, useState } from "react";
 import { reportService } from "@/services/report-service";
 import { branchService } from "@/services/branch-service";
 import { dashboardService } from "@/services/dashboard-service";
+import { TablePagination } from "@/components/ui/table-pagination";
+
+const PAGE_SIZE = 10;
 
 // Helpers
 const unwrap = (r) => r?.data ?? r;
 
 const rows = (r) => {
   const d = unwrap(r);
-  return Array.isArray(d) ? d : d?.records ?? d?.items ?? d?.rows ?? [];
+  return Array.isArray(d) ? d : (d?.records ?? d?.items ?? d?.rows ?? []);
 };
 
 const getPayload = (response) => response?.data ?? response ?? null;
 
 const getRows = (value) =>
-  Array.isArray(value) ? value : value?.records ?? value?.items ?? value?.rows ?? [];
+  Array.isArray(value)
+    ? value
+    : (value?.records ?? value?.items ?? value?.rows ?? []);
 
 const money = (v) =>
   `₹${Number(v ?? 0).toLocaleString("en-IN", {
@@ -69,9 +74,7 @@ const renewalStatuses = [
 const formatCount = (value) => {
   const count = Number(value);
 
-  return Number.isFinite(count)
-    ? count.toLocaleString("en-IN")
-    : "—";
+  return Number.isFinite(count) ? count.toLocaleString("en-IN") : "—";
 };
 
 const getStatusMetric = (reportRows, status, field = "count") => {
@@ -83,7 +86,7 @@ const getStatusMetric = (reportRows, status, field = "count") => {
       row?.total ??
       row?.quantity ??
       row?.policies ??
-      0
+      0,
   );
 
   return Number.isFinite(value) ? value : 0;
@@ -94,11 +97,12 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
   // Filters
   const [filters, setFilters] = useState(() =>
-    isAdmin ? getLast30Days() : emptyFilters
+    isAdmin ? getLast30Days() : emptyFilters,
   );
 
   // Existing report data
   const [statusRows, setStatusRows] = useState([]);
+  const [statusPage, setStatusPage] = useState(1);
   const [financial, setFinancial] = useState(null);
   const [branches, setBranches] = useState([]);
 
@@ -112,11 +116,14 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
   // Filter handler
   const set = (key) => (e) => {
+    setStatusPage(1);
     setFilters((current) => ({
       ...current,
       [key]: e.target.value,
     }));
   };
+
+  const visibleStatusRows = statusRows.slice((statusPage - 1) * PAGE_SIZE, statusPage * PAGE_SIZE);
 
   // Load branches for admin
   useEffect(() => {
@@ -142,21 +149,15 @@ export const ReportsPage = ({ onNavigate, user }) => {
         .filter(([, value]) => value)
         .map(([key, value]) => {
           if (key === "from") {
-            return [
-              key,
-              new Date(`${value}T00:00:00`).toISOString(),
-            ];
+            return [key, new Date(`${value}T00:00:00`).toISOString()];
           }
 
           if (key === "to") {
-            return [
-              key,
-              new Date(`${value}T23:59:59.999`).toISOString(),
-            ];
+            return [key, new Date(`${value}T23:59:59.999`).toISOString()];
           }
 
           return [key, value];
-        })
+        }),
     );
 
     try {
@@ -167,18 +168,17 @@ export const ReportsPage = ({ onNavigate, user }) => {
         reportService.getFinancial({
           from: params.from,
           to: params.to,
-          ...(isAdmin && params.branchId
-            ? { branchId: params.branchId }
-            : {}),
+          ...(isAdmin && params.branchId ? { branchId: params.branchId } : {}),
         }),
       ]);
 
       setStatusRows(rows(statusResponse));
+      setStatusPage(1);
       setFinancial(unwrap(financialResponse));
     } catch (err) {
       setError(
         err?.message ||
-          "Could not load reports. Check that the backend exposes the current reports API."
+          "Could not load reports. Check that the backend exposes the current reports API.",
       );
 
       setStatusRows([]);
@@ -215,14 +215,10 @@ export const ReportsPage = ({ onNavigate, user }) => {
       key={label}
       className="rounded-xl border border-[#e4edf2] bg-white p-4"
     >
-      <h2 className="text-xs font-semibold text-[#5c7481]">
-        {label}
-      </h2>
+      <h2 className="text-xs font-semibold text-[#5c7481]">{label}</h2>
 
       <p className="mt-2 text-2xl font-bold text-[#183d50]">
-        {isAmount
-          ? money(value)
-          : Number(value ?? 0).toLocaleString("en-IN")}
+        {isAmount ? money(value) : Number(value ?? 0).toLocaleString("en-IN")}
       </p>
     </article>
   );
@@ -240,18 +236,13 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
   return (
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 lg:px-8">
-
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <button
             type="button"
             onClick={() =>
-              onNavigate(
-                isAdmin
-                  ? "/admin/branches"
-                  : "/branch/policies"
-              )
+              onNavigate(isAdmin ? "/admin/branches" : "/branch/policies")
             }
             className="text-xs text-[#5c7481]"
           >
@@ -315,9 +306,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
               {branches.map((branch) => (
                 <option key={branch.id} value={branch.id}>
-                  {branch.name ||
-                    branch.branchName ||
-                    branch.code}
+                  {branch.name || branch.branchName || branch.code}
                 </option>
               ))}
             </select>
@@ -378,9 +367,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
       {/* Dashboard Summary */}
       <section>
         <div className="mb-3">
-          <h2 className="font-bold text-[#183d50]">
-            Dashboard summary
-          </h2>
+          <h2 className="font-bold text-[#183d50]">Dashboard summary</h2>
 
           <p className="mt-1 text-xs text-[#5c7481]">
             Overall customer, lead, and policy statistics.
@@ -389,11 +376,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {summaryMetrics.map(({ key, label }) =>
-            metric(
-              label,
-              summary?.[key] ?? summary?.data?.[key] ?? 0,
-              false
-            )
+            metric(label, summary?.[key] ?? summary?.data?.[key] ?? 0, false),
           )}
         </div>
       </section>
@@ -401,9 +384,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
       {/* Renewal Summary */}
       <section className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white">
         <div className="border-b border-[#e4edf2] p-4">
-          <h2 className="font-bold text-[#183d50]">
-            Renewal report
-          </h2>
+          <h2 className="font-bold text-[#183d50]">Renewal report</h2>
 
           <p className="mt-1 text-xs text-[#5c7481]">
             Policy renewal status overview.
@@ -416,14 +397,10 @@ export const ReportsPage = ({ onNavigate, user }) => {
               key={status}
               className="rounded-lg border border-[#e4edf2] bg-[#f8fbfd] p-4"
             >
-              <h3 className="text-xs font-semibold text-[#5c7481]">
-                {label}
-              </h3>
+              <h3 className="text-xs font-semibold text-[#5c7481]">{label}</h3>
 
               <p className="mt-2 text-xl font-bold text-[#183d50]">
-                {formatCount(
-                  getStatusMetric(renewalReport, status)
-                )}
+                {formatCount(getStatusMetric(renewalReport, status))}
               </p>
             </article>
           ))}
@@ -433,9 +410,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
       {/* Financial Totals */}
       <section>
         <div className="mb-3">
-          <h2 className="font-bold text-[#183d50]">
-            Financial totals
-          </h2>
+          <h2 className="font-bold text-[#183d50]">Financial totals</h2>
 
           <p className="mt-1 text-xs text-[#5c7481]">
             Financial summary based on selected filters.
@@ -444,14 +419,14 @@ export const ReportsPage = ({ onNavigate, user }) => {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {Object.entries(financialLabels).map(([key, label]) =>
-            metric(label, financial?.[key])
+            metric(label, financial?.[key]),
           )}
         </div>
       </section>
 
       <p className="-mt-3 text-xs text-[#5c7481]">
-        Net cash flow is customer payments minus recorded operating
-        expenses; it is not a formal profit calculation.
+        Net cash flow is customer payments minus recorded operating expenses; it
+        is not a formal profit calculation.
       </p>
 
       {/* Policy and Customer Status */}
@@ -489,12 +464,9 @@ export const ReportsPage = ({ onNavigate, user }) => {
             </thead>
 
             <tbody>
-              {statusRows.map((r) => (
+              {visibleStatusRows.map((r) => (
                 <tr
-                  key={
-                    r.policyId ||
-                    `${r.customerId}-${r.policyNumber}`
-                  }
+                  key={r.policyId || `${r.customerId}-${r.policyNumber}`}
                   className="border-t"
                 >
                   <td className="p-3 font-semibold">
@@ -505,13 +477,9 @@ export const ReportsPage = ({ onNavigate, user }) => {
                     </div>
                   </td>
 
-                  <td className="p-3">
-                    {r.name || "—"}
-                  </td>
+                  <td className="p-3">{r.name || "—"}</td>
 
-                  <td className="p-3">
-                    {r.mobileNumber || "—"}
-                  </td>
+                  <td className="p-3">{r.mobileNumber || "—"}</td>
 
                   <td className="p-3">
                     {r.customerCategory?.replaceAll("_", " ") || "—"}
@@ -527,22 +495,15 @@ export const ReportsPage = ({ onNavigate, user }) => {
                       : "—"}
                   </td>
 
-                  <td className="p-3">
-                    {r.policyStatus || "—"}
-                  </td>
+                  <td className="p-3">{r.policyStatus || "—"}</td>
 
-                  <td className="p-3">
-                    {money(r.outstandingBalance)}
-                  </td>
+                  <td className="p-3">{money(r.outstandingBalance)}</td>
                 </tr>
               ))}
 
               {!loading && statusRows.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="p-10 text-center text-[#5c7481]"
-                  >
+                  <td colSpan={8} className="p-10 text-center text-[#5c7481]">
                     No status rows match these filters.
                   </td>
                 </tr>
@@ -550,6 +511,7 @@ export const ReportsPage = ({ onNavigate, user }) => {
             </tbody>
           </table>
         </div>
+        <TablePagination page={statusPage} totalPages={Math.max(1, Math.ceil(statusRows.length / PAGE_SIZE))} total={statusRows.length} pageSize={PAGE_SIZE} onPageChange={setStatusPage} loading={loading} />
       </section>
     </div>
   );

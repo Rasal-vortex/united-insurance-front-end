@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { staffService } from "@/services/staff-service";
 import { getAuthUser, getStoredSession } from "@/lib/auth";
 import toast from "react-hot-toast";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const MOCK_BRANCH_NAMES = ["South Branch", "North Branch"];
+const PAGE_SIZE = 10;
 
 export const StaffPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
@@ -11,6 +13,9 @@ export const StaffPage = ({ onNavigate, user }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -29,11 +34,13 @@ export const StaffPage = ({ onNavigate, user }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await staffService.getStaff({ page: 1, limit: 100 });
+      const response = await staffService.getStaff({ page, limit: PAGE_SIZE, search: searchTerm.trim() });
       if (!Array.isArray(response?.data)) {
         throw new Error("The staff response did not contain a data array.");
       }
       setStaff(response.data);
+      setTotal(Number(response?.meta?.total ?? response.data.length));
+      setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(response.data.length / PAGE_SIZE))));
     } catch (err) {
       setError(err?.message || "Could not load staff.");
     } finally {
@@ -43,7 +50,7 @@ export const StaffPage = ({ onNavigate, user }) => {
 
   useEffect(() => {
     fetchStaff();
-  }, []);
+  }, [page, searchTerm]);
 
   const openStaffDetails = async (member) => {
     setSelectedStaff(member);
@@ -189,7 +196,7 @@ export const StaffPage = ({ onNavigate, user }) => {
 
       <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
         <label htmlFor="staff-search" className="sr-only">Search staff</label>
-        <input id="staff-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search by name, designation, or status" className="w-full max-w-lg rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
+        <input id="staff-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search by name, designation, or status" className="w-full max-w-lg rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
       </section>
 
       {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
@@ -197,7 +204,7 @@ export const StaffPage = ({ onNavigate, user }) => {
       <section aria-label="Staff directory" className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white shadow-xs">
         <div className="flex items-center justify-between border-b border-[#e4edf2] px-5 py-4">
           <h2 className="text-sm font-bold text-[#183d50]">Staff directory</h2>
-          {!loading && <span className="text-xs text-[#5c7481]">{filteredStaff.length} shown</span>}
+          {!loading && <span className="text-xs text-[#5c7481]">{total} staff members</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
@@ -245,6 +252,7 @@ export const StaffPage = ({ onNavigate, user }) => {
             </tbody>
           </table>
         </div>
+        <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />
       </section>
 
       {selectedStaff && (

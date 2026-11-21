@@ -7,7 +7,6 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
-    code: "",
     username: "",
     password: "",
     phone: "",
@@ -19,16 +18,13 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.code.trim()) {
-      toast.error("Branch name and code are required.");
+    if (!formData.name.trim()) {
+      toast.error("Branch name is required.");
       return;
     }
     try {
       setSubmitting(true);
-      await branchService.createBranch({
-        ...formData,
-        code: formData.code.toUpperCase(),
-      });
+      await branchService.createBranch(formData);
       onCreated();
       onClose();
     } catch (err) {
@@ -52,7 +48,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
               <h2 className="text-[18px] font-bold text-[#183d50]">Create New Branch</h2>
             </div>
             <p className="text-[13px] text-[#5c7481] mt-0.5">
-              Provision branch code, operational credentials, and location details.
+              Set up branch access and location details.
             </p>
           </div>
           <button
@@ -83,20 +79,6 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   placeholder="e.g., Atlanta Midtown Branch"
                   required
                   className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-xs text-[#183d50] font-semibold flex items-center justify-between">
-                  <span>Branch Code <span className="text-[#ba1a1a]">*</span></span>
-                  <span className="text-[11px] text-[#66808e] font-normal">BR-XXX-##</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.code}
-                  onChange={update("code")}
-                  placeholder="e.g., BR-ATL-05"
-                  required
-                  className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg font-mono text-sm text-[#183d50] placeholder:text-[#66808e] uppercase focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
                 />
               </div>
             </div>

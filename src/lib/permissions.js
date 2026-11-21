@@ -7,7 +7,10 @@ export const PERMISSIONS = {
   CAN_VIEW_REPORTS: (user) => user?.userType === "ADMIN" || user?.userType === "BRANCH"
 };
 
-const ADMIN_ONLY_PATHS = new Set(["/admin/branches", "/branches"]);
+const ADMIN_ONLY_PATHS = new Set([
+  "/admin/branches",
+  "/branches",
+]);
 const BRANCH_ONLY_PATHS = new Set(["/branch/finance", "/finance"]);
 const ADMIN_LOGIN_PATHS = new Set(["/auth/admin-login", "/(auth)/admin-login"]);
 const BRANCH_LOGIN_PATHS = new Set(["/auth/branch-login", "/(auth)/branch-login"]);

@@ -3,11 +3,16 @@ import { documentService } from "@/services/document-service";
 import { customerService } from "@/services/customer-service";
 import { policyService } from "@/services/policy-service";
 import toast from "react-hot-toast";
+import { TablePagination } from "@/components/ui/table-pagination";
 
 const unwrapRows = (response) => { const data = response?.data ?? response; return Array.isArray(data) ? data : data?.records ?? data?.items ?? []; };
+const PAGE_SIZE = 10;
 
 export const DocumentsPage = ({ onNavigate, user }) => {
   const [documents, setDocuments] = useState([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [customers, setCustomers] = useState([]);
   const [policies, setPolicies] = useState([]);
   const [requirements, setRequirements] = useState(null);
@@ -30,14 +35,17 @@ export const DocumentsPage = ({ onNavigate, user }) => {
     setLoading(true);
     setErrorMessage("");
     try {
-      const response = await documentService.getDocuments({ page: 1, limit: 100 });
+      const response = await documentService.getDocuments({ page, limit: PAGE_SIZE });
       setDocuments(unwrapRows(response));
+      const rows = unwrapRows(response);
+      setTotal(Number(response?.meta?.total ?? rows.length));
+      setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(rows.length / PAGE_SIZE))));
     } catch (error) {
       setErrorMessage(error.message || "Could not load documents.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     loadDocuments();
@@ -150,6 +158,9 @@ export const DocumentsPage = ({ onNavigate, user }) => {
     try {
       await documentService.deleteDocument(documentId);
       setDocuments((current) => current.filter((document) => document.id !== documentId));
+      setTotal((current) => Math.max(0, current - 1));
+      if (documents.length === 1 && page > 1) setPage((current) => current - 1);
+      else await loadDocuments();
     } catch (error) {
       setErrorMessage(error.message || "Document could not be deleted.");
     } finally {
@@ -174,7 +185,7 @@ export const DocumentsPage = ({ onNavigate, user }) => {
           </div>
           <div className="flex items-center gap-2 mt-1">
             <h1 className="text-2xl font-bold text-[#183d50] tracking-tight">Documents</h1>
-            <span className="bg-[#e4f1f7] text-[#164156] text-xs px-2.5 py-0.5 rounded-full font-bold">{documents.length}</span>
+            <span className="bg-[#e4f1f7] text-[#164156] text-xs px-2.5 py-0.5 rounded-full font-bold">{total}</span>
           </div>
           <p className="text-xs text-[#5c7481]">Policy and customer files, with required document tracking by insurance class.</p>
         </div>
@@ -229,6 +240,7 @@ export const DocumentsPage = ({ onNavigate, user }) => {
             </tbody>
           </table>
         </div>
+        <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />
       </div>
 
       {activeDocument && (

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { PoliciesPage } from "@/screens/branch/policies/page";
 import { BranchesPage } from "@/screens/admin/branches/page";
+import { InsurersPage } from "@/screens/admin/insurers/page";
 import { CustomersPage } from "@/screens/branch/customers/page";
 import { StaffPage } from "@/screens/branch/staff/page";
 import { DocumentsPage } from "@/screens/branch/documents/page";
@@ -67,7 +68,8 @@ export default function App({ initialPath = "/branch/policies" }) {
     currentPath === "/(auth)/branch-login";
 
   const adminLoginRequired =
-    currentPath === "/admin/branches" || currentPath === "/branches";
+    currentPath === "/admin/branches" ||
+    currentPath === "/branches";
 
   useEffect(() => {
     if (sessionReady && !user && !isLoginPath) {
@@ -108,6 +110,10 @@ export default function App({ initialPath = "/branch/policies" }) {
   if (user && !canAccessRoute(user.userType, currentPath)) return null;
 
   const renderContent = () => {
+    const policyDetailMatch = currentPath.match(/^\/(?:branch\/)?policies\/([^/]+)$/);
+    if (policyDetailMatch) {
+      return <PoliciesPage onNavigate={navigate} user={user} policyId={decodeURIComponent(policyDetailMatch[1])} />;
+    }
     switch (currentPath) {
       case "/policies":
       case "/branch/policies":
@@ -115,6 +121,9 @@ export default function App({ initialPath = "/branch/policies" }) {
       case "/branches":
       case "/admin/branches":
         return <BranchesPage onNavigate={navigate} />;
+      case "/insurers":
+      case "/admin/insurers":
+        return <InsurersPage onNavigate={navigate} user={user} />;
       case "/customers":
       case "/branch/customers":
         return <CustomersPage onNavigate={navigate} user={user} />;
