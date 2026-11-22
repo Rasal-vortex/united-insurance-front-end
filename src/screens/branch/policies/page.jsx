@@ -361,7 +361,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
       ["Premium", policyDetail?.premium != null ? formatCurrency(policyDetail.premium) : null],
       ["Premium part one", policyDetail?.amountPartOne != null ? formatCurrency(policyDetail.amountPartOne) : null],
       ["Premium part two", policyDetail?.amountPartTwo != null ? formatCurrency(policyDetail.amountPartTwo) : null],
-      ...(normalizedInsuranceClass === "THIRD_PARTY" ? [
+      ...(normalizedInsuranceClass === "FIRST_CLASS" ? [
         ["Vehicle number", policyDetail?.vehicleNumber],
         ["Vehicle type", policyDetail?.vehicleType],
       ] : []),
