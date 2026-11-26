@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [formData, setFormData] = useState({
     name: "",
     username: "",
@@ -24,17 +25,35 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
     }
     try {
       setSubmitting(true);
+      setFieldErrors({});
       await branchService.createBranch(formData);
       onCreated();
       onClose();
     } catch (err) {
-      toast.error(err.message || "Failed to create branch.");
+      const apiErrors = err.errors || err.fieldErrors;
+      const normalizedErrors = Array.isArray(apiErrors)
+        ? Object.fromEntries(apiErrors.filter((item) => item?.field && item?.message).map((item) => [item.field, item.message]))
+        : apiErrors && typeof apiErrors === "object"
+          ? Object.fromEntries(Object.entries(apiErrors).map(([field, value]) => [field, Array.isArray(value) ? value.join(", ") : String(value)]))
+          : {};
+      setFieldErrors(normalizedErrors);
+      const messages = Object.values(normalizedErrors);
+      toast.error(messages.length ? messages.join(" · ") : (err.message && err.message !== "Validation failed" ? err.message : "Please check the highlighted fields and try again."));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const update = (field) => (e) => setFormData({ ...formData, [field]: e.target.value });
+  const update = (field) => (e) => {
+    setFormData({ ...formData, [field]: e.target.value });
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
+  const fieldError = (field) => fieldErrors[field] && <span role="alert" className="text-[11px] text-[#ba1a1a]">{fieldErrors[field]}</span>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-end bg-[#183d50]/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
@@ -80,6 +99,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   required
                   className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
                 />
+                {fieldError("name")}
               </div>
             </div>
           </div>
@@ -105,6 +125,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                     className="w-full h-10 pl-8 pr-3 bg-[#f4f8fb] border border-[#d8e5ec] text-[#183d50] placeholder:text-[#66808e] text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
                   />
                 </div>
+                {fieldError("username")}
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-[#183d50] font-semibold">
@@ -130,6 +151,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                     </span>
                   </button>
                 </div>
+                {fieldError("password")}
               </div>
             </div>
             <span className="text-[11px] text-[#5c7481]">
@@ -158,6 +180,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                     className="w-full h-10 pl-8 pr-3 bg-[#f4f8fb] border border-[#d8e5ec] text-[#183d50] placeholder:text-[#66808e] text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
                   />
                 </div>
+                {fieldError("phone")}
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-[#183d50] font-semibold">
@@ -174,6 +197,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                     className="w-full h-10 pl-8 pr-3 bg-[#f4f8fb] border border-[#d8e5ec] text-[#183d50] placeholder:text-[#66808e] text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all"
                   />
                 </div>
+                {fieldError("email")}
               </div>
               <div className="flex flex-col gap-1 sm:col-span-2">
                 <label className="text-xs text-[#183d50] font-semibold">
@@ -187,6 +211,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   required
                   className="p-3 bg-[#f4f8fb] border border-[#d8e5ec] text-[#183d50] placeholder:text-[#66808e] text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#075778]/30 focus:bg-white transition-all resize-none"
                 />
+                {fieldError("address")}
               </div>
             </div>
           </div>

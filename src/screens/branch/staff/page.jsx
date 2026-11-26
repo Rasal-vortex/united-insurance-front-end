@@ -3,6 +3,7 @@ import { staffService } from "@/services/staff-service";
 import { getAuthUser, getStoredSession } from "@/lib/auth";
 import toast from "react-hot-toast";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const MOCK_BRANCH_NAMES = ["South Branch", "North Branch"];
 const PAGE_SIZE = 10;
@@ -13,6 +14,7 @@ export const StaffPage = ({ onNavigate, user }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -34,7 +36,7 @@ export const StaffPage = ({ onNavigate, user }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await staffService.getStaff({ page, limit: PAGE_SIZE, search: searchTerm.trim() });
+      const response = await staffService.getStaff({ page, limit: PAGE_SIZE, search: debouncedSearchTerm.trim() });
       if (!Array.isArray(response?.data)) {
         throw new Error("The staff response did not contain a data array.");
       }
@@ -50,7 +52,7 @@ export const StaffPage = ({ onNavigate, user }) => {
 
   useEffect(() => {
     fetchStaff();
-  }, [page, searchTerm]);
+  }, [page, debouncedSearchTerm]);
 
   const openStaffDetails = async (member) => {
     setSelectedStaff(member);

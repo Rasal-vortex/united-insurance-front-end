@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { getInitials } from "@/lib/utils";
 import { CreateCustomerDialog } from "@/components/dialogs/create-customer-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const PAGE_SIZE = 10;
 
@@ -13,6 +14,7 @@ export const CustomersPage = ({ onNavigate, user }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -22,8 +24,8 @@ export const CustomersPage = ({ onNavigate, user }) => {
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const fetchCustomers = async () => { setLoading(true); setError(""); try { const response = await customerService.getCustomers({ page, limit: PAGE_SIZE, search }); if (!Array.isArray(response?.data)) throw new Error("Invalid customers response."); setCustomers(response.data); setTotal(Number(response?.meta?.total ?? response.data.length)); setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(response.data.length / PAGE_SIZE)))); } catch (err) { setError(err?.message || "Could not load customers."); } finally { setLoading(false); } };
-  useEffect(() => { fetchCustomers(); }, [search, page]);
+  const fetchCustomers = async () => { setLoading(true); setError(""); try { const response = await customerService.getCustomers({ page, limit: PAGE_SIZE, search: debouncedSearch }); if (!Array.isArray(response?.data)) throw new Error("Invalid customers response."); setCustomers(response.data); setTotal(Number(response?.meta?.total ?? response.data.length)); setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(response.data.length / PAGE_SIZE)))); } catch (err) { setError(err?.message || "Could not load customers."); } finally { setLoading(false); } };
+  useEffect(() => { fetchCustomers(); }, [debouncedSearch, page]);
   const openEdit = async (customer) => { setEditing(customer); setEditError(""); try { const response = await customerService.getCustomerById(customer.id); const detail = response?.data ?? response; setEditForm(Object.fromEntries(Object.keys(editForm).map((key) => [key, detail[key] ?? ""]))); } catch (err) { setEditError(err?.message || "Could not load customer details."); } };
   const saveEdit = async (event) => { event.preventDefault(); if (!editForm.name.trim() || !editForm.phone.trim()) { const message = "Name and phone are required."; setEditError(message); toast.error(message); return; } setSaving(true); try { const payload = Object.fromEntries(Object.entries(editForm).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value !== "")); const response = await customerService.updateCustomer(editing.id, payload); if (response?.success === false) throw new Error(response.message); setEditing(null); await fetchCustomers(); } catch (err) { setEditError(err?.message || "Could not update customer."); toast.error(err?.message || "Could not update customer."); } finally { setSaving(false); } };
   const deleteCustomer = async (customer) => { if (!window.confirm(`Delete ${customer.name || "this customer"}?`)) return; try { await customerService.deleteCustomer(customer.id); await fetchCustomers(); } catch (err) { setError(err?.message || "Could not delete customer."); } };

@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 import { branchService } from "@/services/branch-service";
 import { CreateBranchDialog } from "@/components/dialogs/create-branch-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import toast from "react-hot-toast";
 const PAGE_SIZE = 10;
 
@@ -11,6 +12,7 @@ export const BranchesPage = ({ onNavigate }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -24,7 +26,7 @@ export const BranchesPage = ({ onNavigate }) => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient("/api/branches", { method: "GET", params: { page, limit: PAGE_SIZE, search: searchTerm.trim() } });
+      const response = await apiClient("/api/branches", { method: "GET", params: { page, limit: PAGE_SIZE, search: debouncedSearchTerm.trim() } });
       const rows = response?.data;
       if (!Array.isArray(rows)) {
         throw new Error("The branches response did not contain a data array.");
@@ -41,7 +43,7 @@ export const BranchesPage = ({ onNavigate }) => {
 
   useEffect(() => {
     fetchBranches();
-  }, [page, searchTerm]);
+  }, [page, debouncedSearchTerm]);
 
   const query = searchTerm.trim().toLowerCase();
   const filteredBranches = searchTerm.trim() ? branches.filter((branch) =>

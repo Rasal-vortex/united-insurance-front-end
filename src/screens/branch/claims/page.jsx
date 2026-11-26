@@ -3,12 +3,14 @@ import { claimService } from "@/services/claim-service";
 import { formatCurrency, formatDate, getInitials } from "@/lib/utils";
 import { ClaimDetailModal } from "@/components/dialogs/claim-detail-modal";
 import { CreateClaimDialog } from "@/components/dialogs/create-claim-dialog";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 export const ClaimsPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm);
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -28,7 +30,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
       .getClaims({
         page,
         limit,
-        search: searchTerm.trim() || undefined,
+        search: debouncedSearchTerm.trim() || undefined,
         status: selectedStatus === "ALL" ? undefined : selectedStatus,
       })
       .then((res) => {
@@ -46,7 +48,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
 
   useEffect(() => {
     fetchClaims();
-  }, [page, selectedStatus, searchTerm]);
+  }, [page, selectedStatus, debouncedSearchTerm]);
 
   const handleOpenDetail = async (claim, mode = "view") => {
     setClaimModalMode(mode);

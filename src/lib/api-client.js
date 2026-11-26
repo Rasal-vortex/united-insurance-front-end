@@ -7,7 +7,21 @@ export class ApiError extends Error {
   error;
   fieldErrors;
   constructor(statusCode, error, message, fieldErrors) {
-    super(message);
+    const validationMessages = Array.isArray(fieldErrors)
+      ? fieldErrors
+          .filter((item) => item?.field && item?.message)
+          .map((item) => `${String(item.field).replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2").replaceAll("_", " ")}: ${item.message}`)
+      : fieldErrors && typeof fieldErrors === "object"
+        ? Object.entries(fieldErrors).flatMap(([field, value]) =>
+            (Array.isArray(value) ? value : [value])
+              .filter((item) => item != null && item !== "")
+              .map((item) => `${String(field).replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2").replaceAll("_", " ")}: ${typeof item === "string" ? item : item?.message || String(item)}`),
+          )
+        : [];
+    const readableMessage = validationMessages.length
+      ? validationMessages.join(" · ")
+      : message;
+    super(readableMessage);
     this.name = "ApiError";
     this.statusCode = statusCode;
     this.error = error;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { leadService } from "@/services/lead-service";
 import { formatDate } from "@/lib/utils";
 import { CreateLeadDialog } from "@/components/dialogs/create-lead-dialog";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const EMPTY_FORM = { name: "", phone: "", email: "", source: "", interest: "", status: "NEW", nextFollowUpAt: "", notes: "" };
 const STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"];
@@ -9,8 +10,9 @@ const STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"];
 export const LeadsPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
   const [leads, setLeads] = useState([]), [loading, setLoading] = useState(true), [error, setError] = useState(""), [statusFilter, setStatusFilter] = useState("ALL"), [search, setSearch] = useState(""), [createOpen, setCreateOpen] = useState(false), [selected, setSelected] = useState(null), [editing, setEditing] = useState(null), [editForm, setEditForm] = useState(EMPTY_FORM), [editError, setEditError] = useState(""), [saving, setSaving] = useState(false), [busyId, setBusyId] = useState(null);
-  const fetchLeads = async () => { setLoading(true); setError(""); try { const response = await leadService.getLeads({ page: 1, limit: 100, search, status: statusFilter === "ALL" ? undefined : statusFilter }); if (!Array.isArray(response?.data)) throw new Error("Invalid leads response."); setLeads(response.data); } catch (err) { setError(err?.message || "Could not load leads."); } finally { setLoading(false); } };
-  useEffect(() => { fetchLeads(); }, [search, statusFilter]);
+  const debouncedSearch = useDebouncedValue(search);
+  const fetchLeads = async () => { setLoading(true); setError(""); try { const response = await leadService.getLeads({ page: 1, limit: 100, search: debouncedSearch, status: statusFilter === "ALL" ? undefined : statusFilter }); if (!Array.isArray(response?.data)) throw new Error("Invalid leads response."); setLeads(response.data); } catch (err) { setError(err?.message || "Could not load leads."); } finally { setLoading(false); } };
+  useEffect(() => { fetchLeads(); }, [debouncedSearch, statusFilter]);
   const viewLead = async (lead) => { setSelected({ ...lead, loading: true }); try { const response = await leadService.getLeadById(lead.id); setSelected(response?.data ?? response); } catch (err) { setSelected({ ...lead, error: err?.message || "Could not load lead details." }); } };
   const openEdit = async (lead) => { setEditing(lead); setEditError(""); try { const response = await leadService.getLeadById(lead.id); const detail = response?.data ?? response; setEditForm({ ...EMPTY_FORM, ...Object.fromEntries(Object.keys(EMPTY_FORM).map((key) => [key, detail[key] ?? ""])) , nextFollowUpAt: detail.nextFollowUpAt ? String(detail.nextFollowUpAt).slice(0, 10) : "" }); } catch (err) { setEditError(err?.message || "Could not load lead details."); } };
   const saveEdit = async (event) => { event.preventDefault(); if (!editForm.name.trim() || !editForm.phone.trim()) return setEditError("Name and phone are required."); setSaving(true); try { const payload = Object.fromEntries(Object.entries(editForm).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value !== "")); if (payload.nextFollowUpAt) payload.nextFollowUpAt = new Date(payload.nextFollowUpAt).toISOString(); const response = await leadService.updateLead(editing.id, payload); if (response?.success === false) throw new Error(response.message || "Lead update failed."); setEditing(null); await fetchLeads(); } catch (err) { setEditError(err?.message || "Could not update lead."); } finally { setSaving(false); } };

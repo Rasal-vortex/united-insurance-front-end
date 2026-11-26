@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { insurerService } from "@/services/insurer-service";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const PAGE_SIZE = 10;
 
@@ -13,6 +14,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -28,7 +30,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
       const response = await insurerService.getInsurers({
         page,
         limit: PAGE_SIZE,
-        search: search.trim(),
+        search: debouncedSearch.trim(),
         ...(isAdmin ? {} : { isActive: true }),
       });
       if (!Array.isArray(response?.data)) {
@@ -51,7 +53,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
 
   useEffect(() => {
     loadInsurers();
-  }, [page, search, isAdmin]);
+  }, [page, debouncedSearch, isAdmin]);
 
   const openCreate = () => {
     setEditingInsurer(null);

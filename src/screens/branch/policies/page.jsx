@@ -5,6 +5,7 @@ import { customerService } from "@/services/customer-service";
 import toast from "react-hot-toast";
 import { formatCurrency, formatDate, getDaysLeft } from "@/lib/utils";
 import { CreatePolicyDialog } from "@/components/dialogs/create-policy-dialog";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const isBranch = user?.userType === "BRANCH";
@@ -14,6 +15,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm);
   const [selectedInsurer, setSelectedInsurer] = useState("");
   const [page, setPage] = useState(1);
   const limit = 10;
@@ -50,7 +52,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     const params = {
       page,
       limit,
-      search: searchTerm,
+      search: debouncedSearchTerm,
       status: activeTab === "ALL" ? undefined : activeTab,
     };
     policyService
@@ -80,19 +82,26 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   useEffect(() => {
     if (policyId) return;
     fetchPolicies();
-  }, [page, limit, activeTab, searchTerm, policyId]);
+  }, [page, limit, activeTab, debouncedSearchTerm, policyId]);
 
   useEffect(() => {
     if (!policyId) return;
     let cancelled = false;
     setDetailLoading(true);
     setDetailError("");
-    policyService.getPolicyById(policyId)
+    policyService
+      .getPolicyById(policyId)
       .then(async (response) => {
         const detail = response?.data ?? response;
-        if (detail?.customerId && !detail?.customer?.name && !detail?.customerName) {
+        if (
+          detail?.customerId &&
+          !detail?.customer?.name &&
+          !detail?.customerName
+        ) {
           try {
-            const customerResponse = await customerService.getCustomerById(detail.customerId);
+            const customerResponse = await customerService.getCustomerById(
+              detail.customerId,
+            );
             detail.customer = customerResponse?.data ?? customerResponse;
           } catch {
             // Keep policy details visible if the linked customer record is unavailable.
@@ -101,10 +110,15 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         if (!cancelled) setPolicyDetail(detail);
       })
       .catch((err) => {
-        if (!cancelled) setDetailError(err?.message || "Could not load policy details.");
+        if (!cancelled)
+          setDetailError(err?.message || "Could not load policy details.");
       })
-      .finally(() => { if (!cancelled) setDetailLoading(false); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        if (!cancelled) setDetailLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [policyId]);
 
   useEffect(() => {
@@ -112,7 +126,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     setLoadingInsurers(true);
     insurerService
       .getInsurers({ page: 1, limit: 100, isActive: true })
-      .then((response) => setInsurers(Array.isArray(response?.data) ? response.data : []))
+      .then((response) =>
+        setInsurers(Array.isArray(response?.data) ? response.data : []),
+      )
       .catch((err) => toast.error(err?.message || "Could not load insurers."))
       .finally(() => setLoadingInsurers(false));
   }, [isBranch]);
@@ -238,11 +254,14 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               amountPartTwo: Number(editForm.amountPartTwo),
             }
           : { amountPartOne: null, amountPartTwo: null }),
-        ...((editForm.insurerType !== editingPolicy.insurerType ||
-          (editForm.insurerType === "THIRD_PARTY" && editForm.insurerId !== editingPolicy.insurerId))
+        ...(editForm.insurerType !== editingPolicy.insurerType ||
+        (editForm.insurerType === "THIRD_PARTY" &&
+          editForm.insurerId !== editingPolicy.insurerId)
           ? {
               insurerType: editForm.insurerType,
-              ...(editForm.insurerType === "THIRD_PARTY" ? { insurerId: editForm.insurerId } : {}),
+              ...(editForm.insurerType === "THIRD_PARTY"
+                ? { insurerId: editForm.insurerId }
+                : {}),
             }
           : {}),
       };
@@ -343,51 +362,113 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   ];
 
   if (policyId) {
-    const customer = policyDetail?.customer || policyDetail?.customerDetails || {};
-    const customerName = [customer.firstName, customer.lastName].filter(Boolean).join(" ")
-      || customer.name || customer.fullName || policyDetail?.customerName;
-    const insuranceClass = policyDetail?.insuranceClass ?? policyDetail?.insurance_class;
+    const customer =
+      policyDetail?.customer || policyDetail?.customerDetails || {};
+    const customerName =
+      [customer.firstName, customer.lastName].filter(Boolean).join(" ") ||
+      customer.name ||
+      customer.fullName ||
+      policyDetail?.customerName;
+    const insuranceClass =
+      policyDetail?.insuranceClass ?? policyDetail?.insurance_class;
     const normalizedInsuranceClass = String(insuranceClass || "").toUpperCase();
     const detailRows = [
       ["Policy number", policyDetail?.policyNumber],
       ["Customer", customerName],
       ["Customer email", customer.email || policyDetail?.customerEmail],
-      ["Customer phone", customer.phone || customer.phoneNumber || policyDetail?.customerPhone],
+      [
+        "Customer phone",
+        customer.phone || customer.phoneNumber || policyDetail?.customerPhone,
+      ],
       ["Customer address", customer.address || policyDetail?.customerAddress],
       ["Insurer", policyDetail?.insurer],
       ["Insurer type", policyDetail?.insurerType?.replaceAll("_", " ")],
       ["Product", policyDetail?.product],
       ["Insurance class", insuranceClass?.replaceAll("_", " ") || "—"],
-      ["Premium", policyDetail?.premium != null ? formatCurrency(policyDetail.premium) : null],
-      ["Premium part one", policyDetail?.amountPartOne != null ? formatCurrency(policyDetail.amountPartOne) : null],
-      ["Premium part two", policyDetail?.amountPartTwo != null ? formatCurrency(policyDetail.amountPartTwo) : null],
-      ...(normalizedInsuranceClass === "FIRST_CLASS" ? [
-        ["Vehicle number", policyDetail?.vehicleNumber],
-        ["Vehicle type", policyDetail?.vehicleType],
-      ] : []),
-      ["Start date", policyDetail?.startDate ? formatDate(policyDetail.startDate) : null],
-      ["Expiry date", policyDetail?.expiryDate ? formatDate(policyDetail.expiryDate) : null],
+      [
+        "Premium",
+        policyDetail?.premium != null
+          ? formatCurrency(policyDetail.premium)
+          : null,
+      ],
+      [
+        "Premium part one",
+        policyDetail?.amountPartOne != null
+          ? formatCurrency(policyDetail.amountPartOne)
+          : null,
+      ],
+      [
+        "Premium part two",
+        policyDetail?.amountPartTwo != null
+          ? formatCurrency(policyDetail.amountPartTwo)
+          : null,
+      ],
+      ...(normalizedInsuranceClass === "FIRST_CLASS"
+        ? [
+            ["Vehicle number", policyDetail?.vehicleNumber],
+            ["Vehicle type", policyDetail?.vehicleType],
+          ]
+        : []),
+      [
+        "Start date",
+        policyDetail?.startDate ? formatDate(policyDetail.startDate) : null,
+      ],
+      [
+        "Expiry date",
+        policyDetail?.expiryDate ? formatDate(policyDetail.expiryDate) : null,
+      ],
       ["Status", policyDetail?.status],
     ];
     return (
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 py-5 lg:px-8">
-        <button type="button" onClick={() => onNavigate("/branch/policies")} className="w-fit text-sm font-semibold text-[#075778] hover:underline">← Back to policies</button>
+        <button
+          type="button"
+          onClick={() => onNavigate("/branch/policies")}
+          className="w-fit text-sm font-semibold text-[#075778] hover:underline"
+        >
+          ← Back to policies
+        </button>
         <section className="rounded-xl border border-[#e4edf2] bg-white p-5 shadow-sm sm:p-7">
-          {detailLoading ? <p className="py-12 text-center text-sm text-[#66808e]">Loading policy details…</p>
-            : detailError ? <p role="alert" className="py-8 text-sm text-[#ba1a1a]">{detailError}</p>
-              : <>
-                <div className="mb-6 border-b border-[#e4edf2] pb-5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#66808e]">Policy details</p>
-                  <h1 className="mt-1 text-2xl font-bold text-[#183d50]">{policyDetail?.policyNumber || "Policy"}</h1>
-                  <p className="mt-2 text-sm text-[#5c7481]">Purchased by <span className="font-semibold text-[#183d50]">{customerName || "Customer details unavailable"}</span></p>
-                </div>
-                <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {detailRows.filter(([, value]) => value != null && value !== "").map(([label, value]) => <div key={label}>
-                    <dt className="text-xs font-medium text-[#66808e]">{label}</dt>
-                    <dd className="mt-1 break-words text-sm font-semibold text-[#183d50]">{value}</dd>
-                  </div>)}
-                </dl>
-              </>}
+          {detailLoading ? (
+            <p className="py-12 text-center text-sm text-[#66808e]">
+              Loading policy details…
+            </p>
+          ) : detailError ? (
+            <p role="alert" className="py-8 text-sm text-[#ba1a1a]">
+              {detailError}
+            </p>
+          ) : (
+            <>
+              <div className="mb-6 border-b border-[#e4edf2] pb-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#66808e]">
+                  Policy details
+                </p>
+                <h1 className="mt-1 text-2xl font-bold text-[#183d50]">
+                  {policyDetail?.policyNumber || "Policy"}
+                </h1>
+                <p className="mt-2 text-sm text-[#5c7481]">
+                  Purchased by{" "}
+                  <span className="font-semibold text-[#183d50]">
+                    {customerName || "Customer details unavailable"}
+                  </span>
+                </p>
+              </div>
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {detailRows
+                  .filter(([, value]) => value != null && value !== "")
+                  .map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-xs font-medium text-[#66808e]">
+                        {label}
+                      </dt>
+                      <dd className="mt-1 break-words text-sm font-semibold text-[#183d50]">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </>
+          )}
         </section>
       </div>
     );
@@ -769,7 +850,11 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                       className="hover:bg-[#f4f8fb]/50 transition-colors h-14 group"
                     >
                       <td className="px-3 py-3 font-mono font-bold text-[#183d50]">
-                        <button type="button" onClick={() => openPolicy(p)} className="flex items-center gap-1.5 text-left hover:text-[#075778] hover:underline">
+                        <button
+                          type="button"
+                          onClick={() => openPolicy(p)}
+                          className="flex items-center gap-1.5 text-left hover:text-[#075778] hover:underline"
+                        >
                           <span>{p.policyNumber}</span>
                           <span className="material-symbols-outlined text-[14px] text-[#66808e] opacity-0 group-hover:opacity-100 transition-opacity">
                             open_in_new
@@ -779,7 +864,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2">
                           <div className="w-7 h-7 rounded-full bg-[#e4f1f7] text-[#164156] flex items-center justify-center text-[11px] font-bold">
-                            {p.customerName ? p.customerName.slice(0, 1).toUpperCase() : "—"}
+                            {p.customerName
+                              ? p.customerName.slice(0, 1).toUpperCase()
+                              : "—"}
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className="text-[13px] font-semibold text-[#183d50] leading-tight truncate">
@@ -1059,11 +1146,13 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 <select
                   required
                   value={editForm.insurerType}
-                  onChange={(event) => setEditForm({
-                    ...editForm,
-                    insurerType: event.target.value,
-                    insurerId: "",
-                  })}
+                  onChange={(event) =>
+                    setEditForm({
+                      ...editForm,
+                      insurerType: event.target.value,
+                      insurerId: "",
+                    })
+                  }
                   className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"
                 >
                   <option value="UNITED">United</option>
@@ -1073,7 +1162,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               {editForm.insurerType === "UNITED" ? (
                 <div className="flex flex-col gap-1 text-xs font-semibold">
                   Insurer
-                  <div className="rounded-lg border border-[#d8e5ec] bg-[#eaf3f7] px-3 py-2 text-sm font-normal">United Insurance</div>
+                  <div className="rounded-lg border border-[#d8e5ec] bg-[#eaf3f7] px-3 py-2 text-sm font-normal">
+                    United Insurance
+                  </div>
                 </div>
               ) : (
                 <label className="flex flex-col gap-1 text-xs font-semibold">
@@ -1081,14 +1172,33 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                   <select
                     required
                     value={editForm.insurerId}
-                    onChange={(event) => setEditForm({ ...editForm, insurerId: event.target.value })}
+                    onChange={(event) =>
+                      setEditForm({
+                        ...editForm,
+                        insurerId: event.target.value,
+                      })
+                    }
                     className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"
                   >
-                    <option value="">{loadingInsurers ? "Loading insurers..." : "Select an insurer"}</option>
-                    {editForm.insurerId && !insurers.some((insurer) => insurer.id === editForm.insurerId) && (
-                      <option value={editForm.insurerId}>{editingPolicy?.insurer || "Previously selected insurer"}</option>
-                    )}
-                    {insurers.map((insurer) => <option key={insurer.id} value={insurer.id}>{insurer.name}</option>)}
+                    <option value="">
+                      {loadingInsurers
+                        ? "Loading insurers..."
+                        : "Select an insurer"}
+                    </option>
+                    {editForm.insurerId &&
+                      !insurers.some(
+                        (insurer) => insurer.id === editForm.insurerId,
+                      ) && (
+                        <option value={editForm.insurerId}>
+                          {editingPolicy?.insurer ||
+                            "Previously selected insurer"}
+                        </option>
+                      )}
+                    {insurers.map((insurer) => (
+                      <option key={insurer.id} value={insurer.id}>
+                        {insurer.name}
+                      </option>
+                    ))}
                   </select>
                 </label>
               )}
