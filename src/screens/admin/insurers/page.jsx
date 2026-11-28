@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MoreVertical, Pencil, Power } from "lucide-react";
 import toast from "react-hot-toast";
 import { insurerService } from "@/services/insurer-service";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -22,6 +23,8 @@ export const InsurersPage = ({ onNavigate, user }) => {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const [openMenuId, setOpenMenuId] = useState("");
+  const [confirmDeactivate, setConfirmDeactivate] = useState(null);
 
   const loadInsurers = async () => {
     setLoading(true);
@@ -97,10 +100,8 @@ export const InsurersPage = ({ onNavigate, user }) => {
 
   const setInsurerActive = async (insurer, isActive) => {
     const action = isActive ? "activate" : "deactivate";
-    if (
-      !isActive &&
-      !window.confirm(`Deactivate ${insurer.name}? Existing policies will keep this insurer.`)
-    ) {
+    if (!isActive) {
+      setConfirmDeactivate(insurer);
       return;
     }
 
@@ -188,9 +189,10 @@ export const InsurersPage = ({ onNavigate, user }) => {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search insurers by name"
-            className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-4 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]"
+            placeholder="Search by insurer name..."
+            className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]"
           />
+          {search && <button type="button" onClick={() => { setSearch(""); setPage(1); }} aria-label="Clear insurer search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2] hover:text-[#183d50]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
         </div>
       </section>
 
@@ -241,30 +243,37 @@ export const InsurersPage = ({ onNavigate, user }) => {
                             : "bg-[#f1f3f4] text-[#5c7481]"
                         }`}
                       >
+                        <span className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${insurer.isActive ? "bg-[#075778]" : "bg-[#66808e]"}`} />
                         {insurer.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
                     {isAdmin && <td className="px-5 py-3 text-right">
-                      <div className="inline-flex gap-2">
+                      <div className="relative inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEdit(insurer)}
-                          className="rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]"
+                          aria-label={`Edit ${insurer.name}`}
+                          title="Edit insurer"
+                          className="rounded-md p-2 text-[#183d50] hover:bg-[#f4f8fb] focus-visible:outline-2 focus-visible:outline-[#075778]"
                         >
-                          Edit
+                          <Pencil size={16} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          onClick={() => setInsurerActive(insurer, !insurer.isActive)}
-                          disabled={busyId === insurer.id}
-                          className="rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb] disabled:opacity-50"
+                          onClick={() => setOpenMenuId(openMenuId === insurer.id ? "" : insurer.id)}
+                          aria-label={`More actions for ${insurer.name}`}
+                          aria-expanded={openMenuId === insurer.id}
+                          aria-haspopup="menu"
+                          className="rounded-md p-2 text-[#5c7481] hover:bg-[#f4f8fb] focus-visible:outline-2 focus-visible:outline-[#075778]"
                         >
-                          {busyId === insurer.id
-                            ? "Saving..."
-                            : insurer.isActive
-                              ? "Deactivate"
-                              : "Activate"}
+                          <MoreVertical size={18} aria-hidden="true" />
                         </button>
+                        {openMenuId === insurer.id && <div role="menu" className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-lg border border-[#e4edf2] bg-white p-1 text-left shadow-lg">
+                          <button type="button" role="menuitem" disabled={busyId === insurer.id} onClick={() => { setOpenMenuId(""); setInsurerActive(insurer, !insurer.isActive); }} className="flex w-full items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#183d50] hover:bg-[#f4f8fb] disabled:opacity-50">
+                            <Power size={14} aria-hidden="true" />
+                            {busyId === insurer.id ? "Saving..." : insurer.isActive ? "Deactivate" : "Activate"}
+                          </button>
+                        </div>}
                       </div>
                     </td>}
                   </tr>
@@ -272,22 +281,33 @@ export const InsurersPage = ({ onNavigate, user }) => {
               ) : (
                 <tr>
                   <td colSpan={isAdmin ? 3 : 2} className="py-10 text-center text-[#66808e]">
-                    No insurers found.
+                  No insurers found. Try another search.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-        <TablePagination
+        {totalPages > 1 && <TablePagination
           page={page}
           totalPages={totalPages}
           total={total}
           pageSize={PAGE_SIZE}
           onPageChange={setPage}
           loading={loading}
-        />
+        />}
       </section>
+
+      {confirmDeactivate && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#183d50]/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busyId) setConfirmDeactivate(null); }}>
+        <section role="alertdialog" aria-modal="true" aria-labelledby="deactivate-insurer-title" aria-describedby="deactivate-insurer-description" className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+          <h2 id="deactivate-insurer-title" className="text-lg font-bold text-[#183d50]">Deactivate insurer?</h2>
+          <p id="deactivate-insurer-description" className="mt-2 text-sm text-[#5c7481]">{confirmDeactivate.name} will no longer be available for new policies. Existing policies will keep this insurer.</p>
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" disabled={Boolean(busyId)} onClick={() => setConfirmDeactivate(null)} className="rounded-lg border border-[#d8e5ec] px-4 py-2 text-xs font-semibold text-[#183d50] disabled:opacity-50">Cancel</button>
+            <button type="button" disabled={Boolean(busyId)} onClick={async () => { await setInsurerActive(confirmDeactivate, false); setConfirmDeactivate(null); }} className="rounded-lg bg-[#ba1a1a] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{busyId ? "Deactivating..." : "Deactivate"}</button>
+          </div>
+        </section>
+      </div>}
 
       {canCreate && dialogOpen && (
         <div

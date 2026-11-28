@@ -18,12 +18,9 @@ import Image from "next/image";
 
 const navigationGroups = [
   {
-    title: "Customers",
-    links: [{ label: "Customers", href: "/branch/customers", icon: Users }],
-  },
-  {
-    title: "Policies",
+    title: "Workspace",
     links: [
+      { label: "Customers", href: "/branch/customers", icon: Users },
       { label: "Policies", href: "/branch/policies", icon: ShieldCheck },
       { label: "Renewals", href: "/branch/renewals", icon: CalendarClock },
       // { label: "Branch finance", href: "/branch/finance", icon: Wallet, branchOnly: true },
@@ -38,19 +35,17 @@ const navigationGroups = [
         icon: GitBranch,
         adminOnly: true,
       },
-      {
-        label: "Insurers",
-        href: "/admin/insurers",
-        icon: Building2,
-      },
       { label: "Staff", href: "/branch/staff", icon: BadgeCheck },
+      { label: "Insurers", href: "/admin/insurers", icon: Building2 },
+    ],
+  },
+  {
+    title: "Insights",
+    links: [
+      { label: "Overview", href: "/overview", icon: LayoutDashboard },
       { label: "Reports", href: "/admin/reports", icon: FileText },
     ],
   },
-  // {
-  //   title: "Policies",
-  //   links: [{ label: "Policies", href: "/branch/policies", icon: ShieldCheck }],
-  // },
 ];
 
 export const AppSidebar = ({
@@ -68,11 +63,10 @@ export const AppSidebar = ({
     "/branch/staff": ["/staff", "/staff-management"],
     "/branch/customers": ["/customers"],
     "/branch/policies": ["/policies"],
-    "/branch/documents": ["/documents"],
     "/branch/finance": ["/finance"],
     "/branch/renewals": ["/renewals"],
-    "/branch/follow-ups": ["/follow-ups"],
     "/branch/activities": ["/activities"],
+    "/overview": ["/admin/overview"],
     "/admin/reports": ["/reports"],
   };
   const isActive = (path) =>
@@ -111,7 +105,7 @@ export const AppSidebar = ({
           <button
             type="button"
             onClick={() => {
-              onNavigate(isAdmin ? "/admin/reports" : "/branch/policies");
+              onNavigate("/overview");
               onCloseMobile?.();
             }}
             aria-label="United Insurance home"

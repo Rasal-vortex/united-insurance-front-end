@@ -139,7 +139,8 @@ export const BranchesPage = ({ onNavigate }) => {
         <label htmlFor="branch-search" className="sr-only">Search branches by name or code</label>
         <div className="relative flex max-w-lg items-center">
           <span aria-hidden="true" className="material-symbols-outlined pointer-events-none absolute left-3 text-lg text-[#66808e]">search</span>
-          <input id="branch-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search by branch name or code" className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-4 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
+          <input id="branch-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search branches by name or code..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
+          {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear branch search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
         </div>
       </section>
 
@@ -167,7 +168,7 @@ export const BranchesPage = ({ onNavigate }) => {
                 <tr key={branch.id} className="h-14 hover:bg-[#f4f8fb]/50">
                   <td className="px-5 py-3 font-semibold">{branch.name ?? "—"}</td>
                   <td className="px-5 py-3 font-mono">{branch.code ?? "—"}</td>
-                  <td className="px-5 py-3">{branch.status ?? "—"}</td>
+                  <td className="px-5 py-3"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${branch.status === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : "bg-[#f1f3f4] text-[#5c7481]"}`}><span className={`h-1.5 w-1.5 rounded-full ${branch.status === "ACTIVE" ? "bg-[#075778]" : "bg-[#66808e]"}`} />{branch.status ?? "—"}</span></td>
                   <td className="px-5 py-3 text-right">
                     <button type="button" onClick={() => openEdit(branch)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
                       <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span>
@@ -176,12 +177,12 @@ export const BranchesPage = ({ onNavigate }) => {
                   </td>
                 </tr>
               )) : (
-                <tr><td colSpan={4} className="py-10 text-center text-[#66808e]">{error ? "Branches could not be loaded." : "No branches found."}</td></tr>
+                <tr><td colSpan={4} className="py-10 text-center text-[#66808e]">{error ? "Branches could not be loaded." : "No branches found. Try another search."}</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />
+        {totalPages > 1 && <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />}
       </section>
 
       {editingBranch && (

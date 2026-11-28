@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
 
 const pageNames = {
+  "/overview": "Overview", "/admin/overview": "Overview",
   "/branch/finance": "Branch finance", "/finance": "Branch finance",
   "/admin/branches": "Branches", "/branches": "Branches", "/branch/staff": "Staff", "/staff": "Staff", "/staff-management": "Staff",
   "/admin/reports": "Reports", "/reports": "Reports", "/branch/customers": "Customers", "/customers": "Customers",
   "/branch/leads": "Leads", "/leads": "Leads", "/branch/policies": "Policies", "/policies": "Policies",
   "/branch/renewals": "Renewals", "/renewals": "Renewals",
-  "/follow-ups": "Follow-ups", "/activities": "Activities", "/branch/settings": "Settings", "/branch/help": "Help & Support",
+  "/activities": "Activities", "/branch/settings": "Settings", "/branch/help": "Help & Support",
 };
 
 export const AppHeader = ({ user, onLogout, onOpenMobileSidebar, currentPath }) => {

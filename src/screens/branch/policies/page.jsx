@@ -731,9 +731,10 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search by policy number, customer name, insurer..."
-                className="w-full pl-9 pr-3 py-2 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778] border border-[#d8e5ec] transition-all"
+                placeholder="Search by policy number, customer name, or insurer..."
+                className="w-full pl-9 pr-9 py-2 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778] border border-[#d8e5ec] transition-all"
               />
+              {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear policy search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
@@ -948,19 +949,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                   <span>Edit Policy</span>
                                 </button>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenDropdownId(null);
-                                  onNavigate("/branch/documents");
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f4f8fb] transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[16px] text-[#66808e]">
-                                  download
-                                </span>
-                                <span>Download Docs</span>
-                              </button>
                             </div>
                           )}
                         </div>
@@ -992,7 +980,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
             </span>
           </div>
 
-          <div className="flex items-center gap-1 select-none">
+          {totalPages > 1 && <div className="flex items-center gap-1 select-none">
             <button
               type="button"
               disabled={page <= 1}
@@ -1068,7 +1056,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 chevron_right
               </span>
             </button>
-          </div>
+          </div>}
         </div>
 
         {error && (

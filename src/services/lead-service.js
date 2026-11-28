@@ -28,9 +28,4 @@ export const leadService = {
       method: "DELETE"
     });
   },
-  async convertLead(id) {
-    return apiClient(`/api/leads/${id}/convert`, {
-      method: "POST"
-    });
-  }
 };

@@ -155,7 +155,7 @@ export default function AuthSwitch({ initialMode = "admin", onSuccess, onNavigat
           <div className="panel-content">
             <Building2 size={29} strokeWidth={1.6} aria-hidden="true" />
             <h2>Branch team?</h2>
-            <p>Sign in to manage your branch customers, policies, and follow-ups.</p>
+            <p>Sign in to manage your branch customers and policies.</p>
             <button type="button" className="panel-button" onClick={switchMode}>Branch sign in</button>
           </div>
         </section>

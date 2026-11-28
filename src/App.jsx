@@ -6,17 +6,16 @@ import { BranchesPage } from "@/screens/admin/branches/page";
 import { InsurersPage } from "@/screens/admin/insurers/page";
 import { CustomersPage } from "@/screens/branch/customers/page";
 import { StaffPage } from "@/screens/branch/staff/page";
-import { DocumentsPage } from "@/screens/branch/documents/page";
-import { FollowUpsPage } from "@/screens/branch/follow-ups/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
+import { OverviewPage } from "@/screens/admin/overview/page";
 import { FinancePage } from "@/screens/branch/finance/page";
 import AuthSwitch from "@/components/ui/auth-switch";
 import { getStoredSession, clearStoredSession } from "@/lib/auth";
 import { canAccessRoute } from "@/lib/permissions";
 
-export default function App({ initialPath = "/branch/policies" }) {
+export default function App({ initialPath = "/overview" }) {
   const [currentPath, setCurrentPath] = useState(
-    initialPath === "/" ? "/branch/policies" : initialPath
+    initialPath === "/" ? "/overview" : initialPath
   );
   const [user, setUser] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
@@ -58,7 +57,7 @@ export default function App({ initialPath = "/branch/policies" }) {
 
   const handleLoginSuccess = (authenticatedUser) => {
     setUser(authenticatedUser);
-    navigate(authenticatedUser?.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
+    navigate("/overview");
   };
 
   const isLoginPath =
@@ -75,7 +74,7 @@ export default function App({ initialPath = "/branch/policies" }) {
     if (sessionReady && !user && !isLoginPath) {
       navigate(adminLoginRequired ? "/auth/admin-login" : "/auth/branch-login");
     } else if (sessionReady && user && !canAccessRoute(user.userType, currentPath)) {
-      navigate(user.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
+      navigate("/overview");
     }
   }, [sessionReady, user, currentPath, isLoginPath, adminLoginRequired]);
 
@@ -83,10 +82,10 @@ export default function App({ initialPath = "/branch/policies" }) {
     const removedApiPaths = new Set([
       "/", "/dashboard", "/branch/dashboard", "/admin/dashboard",
       "/leads", "/branch/leads", "/renewals", "/branch/renewals",
-      "/claims", "/branch/claims", "/follow-ups", "/branch/follow-ups",
-      "/activities", "/branch/activities", "/commissions", "/branch/commissions",
+      "/claims", "/branch/claims",
+      "/activities", "/branch/activities",
     ]);
-    if (removedApiPaths.has(currentPath)) navigate(user?.userType === "ADMIN" ? "/admin/reports" : "/branch/policies");
+    if (removedApiPaths.has(currentPath)) navigate("/overview");
   }, [currentPath, user]);
 
   if (!sessionReady) return null;
@@ -115,6 +114,9 @@ export default function App({ initialPath = "/branch/policies" }) {
       return <PoliciesPage onNavigate={navigate} user={user} policyId={decodeURIComponent(policyDetailMatch[1])} />;
     }
     switch (currentPath) {
+      case "/overview":
+      case "/admin/overview":
+        return <OverviewPage onNavigate={navigate} user={user} />;
       case "/policies":
       case "/branch/policies":
         return <PoliciesPage onNavigate={navigate} user={user} />;
@@ -131,12 +133,6 @@ export default function App({ initialPath = "/branch/policies" }) {
       case "/branch/staff":
       case "/staff-management":
         return <StaffPage onNavigate={navigate} user={user} />;
-      case "/documents":
-      case "/branch/documents":
-        return <DocumentsPage onNavigate={navigate} user={user} />;
-      case "/follow-ups":
-      case "/branch/follow-ups":
-        return <FollowUpsPage onNavigate={navigate} user={user} />;
       case "/activities":
       case "/branch/activities":
         return <ActivitiesPage onNavigate={navigate} />;
@@ -147,7 +143,7 @@ export default function App({ initialPath = "/branch/policies" }) {
       case "/branch/finance":
         return <FinancePage onNavigate={navigate} />;
       default:
-        return user?.userType === "ADMIN" ? <ReportsPage onNavigate={navigate} user={user} /> : <PoliciesPage onNavigate={navigate} user={user} />;
+        return <OverviewPage onNavigate={navigate} user={user} />;
     }
   };
 

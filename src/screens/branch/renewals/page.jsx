@@ -74,12 +74,12 @@ export const RenewalsPage = ({ onNavigate }) => {
           </tr></thead>
           <tbody className="divide-y divide-[#e4edf2]">
             {loading ? <tr><td colSpan={4} className="py-12 text-center text-[#66808e]">Loading renewals...</td></tr>
-              : renewals.length === 0 ? <tr><td colSpan={4} className="py-12 text-center text-[#66808e]">No renewals returned.</td></tr>
+              : renewals.length === 0 ? <tr><td colSpan={4} className="py-12 text-center text-[#66808e]">No renewals found.</td></tr>
                 : renewals.map((renewal) => (
                   <tr key={renewal.id} className="h-14 hover:bg-[#f4f8fb]/50">
                     <td className="px-5 py-3 font-semibold text-[#183d50]">{renewal.policyId ? "Linked policy" : "—"}</td>
                     <td className="px-5 py-3 text-[#5c7481]">{renewal.dueDate ? formatDate(renewal.dueDate) : "—"}</td>
-                    <td className="px-5 py-3 text-center"><span className="rounded-full bg-[#e4f1f7] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#164156]">{renewal.status || "—"}</span></td>
+                    <td className="px-5 py-3 text-center"><span className="inline-flex items-center gap-1.5 rounded-full bg-[#e4f1f7] px-2.5 py-1 text-[10px] font-bold uppercase text-[#164156]"><span className="h-1.5 w-1.5 rounded-full bg-[#075778]" />{renewal.status || "—"}</span></td>
                     <td className="px-5 py-3 text-right"><button type="button" onClick={() => openDetails(renewal)} className="rounded border border-[#d8e5ec] px-2.5 py-1 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">Details</button></td>
                   </tr>
                 ))}
@@ -87,7 +87,7 @@ export const RenewalsPage = ({ onNavigate }) => {
         </table>
         <div className="flex items-center justify-between border-t border-[#e4edf2] bg-[#f4f8fb]/70 px-5 py-3 text-xs text-[#5c7481]">
           <span>Showing {renewals.length} of {total} renewals</span>
-          <div className="flex items-center gap-2"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded border border-[#d8e5ec] bg-white px-3 py-1 disabled:opacity-40">Previous</button><span>Page {page} of {totalPages}</span><button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className="rounded border border-[#d8e5ec] bg-white px-3 py-1 disabled:opacity-40">Next</button></div>
+          {totalPages > 1 && <div className="flex items-center gap-2"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded border border-[#d8e5ec] bg-white px-3 py-1 disabled:opacity-40">Previous</button><span>Page {page} of {totalPages}</span><button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className="rounded border border-[#d8e5ec] bg-white px-3 py-1 disabled:opacity-40">Next</button></div>}
         </div>
       </section>
 

@@ -11,9 +11,6 @@ export const policyService = {
       method: "GET"
     });
   },
-  async getDocumentRequirements(id) {
-    return apiClient(`/api/policies/${id}/document-requirements`, { method: "GET" });
-  },
   async createPolicy(input) {
     return apiClient("/api/policies", {
       method: "POST",

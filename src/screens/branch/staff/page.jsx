@@ -31,6 +31,7 @@ export const StaffPage = ({ onNavigate, user }) => {
   const [createError, setCreateError] = useState("");
   const [creating, setCreating] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [openActionId, setOpenActionId] = useState(null);
 
   const fetchStaff = async () => {
     setLoading(true);
@@ -198,7 +199,7 @@ export const StaffPage = ({ onNavigate, user }) => {
 
       <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
         <label htmlFor="staff-search" className="sr-only">Search staff</label>
-        <input id="staff-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search by name, designation, or status" className="w-full max-w-lg rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
+        <div className="relative max-w-lg"><input id="staff-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search staff by name, designation, or status..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />{searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear staff search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}</div>
       </section>
 
       {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
@@ -230,31 +231,26 @@ export const StaffPage = ({ onNavigate, user }) => {
                     <span>{member.branchName ?? MOCK_BRANCH_NAMES[index % MOCK_BRANCH_NAMES.length]}</span>
                     {!member.branchName && <span className="ml-2 rounded bg-[#f4f8fb] px-1.5 py-0.5 text-[10px] font-semibold text-[#5c7481]">Sample</span>}
                   </td>
-                  <td className="px-5 py-3">{member.status ?? "—"}</td>
+                  <td className="px-5 py-3"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${member.status === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : "bg-[#f1f3f4] text-[#5c7481]"}`}><span className={`h-1.5 w-1.5 rounded-full ${member.status === "ACTIVE" ? "bg-[#075778]" : "bg-[#66808e]"}`} />{member.status ?? "—"}</span></td>
                   <td className="px-5 py-3 text-right">
-                    <div className="inline-flex gap-2">
+                    <div className="relative inline-flex items-center gap-1">
                       <button type="button" onClick={() => openStaffDetails(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
-                        <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span>
-                        View
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span><span className="sr-only">View</span>
                       </button>
                       {isBranch && <button type="button" onClick={() => openStaffEdit(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
-                        <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span>
-                        Edit
+                        <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span><span className="sr-only">Edit</span>
                       </button>}
-                      {isBranch && <button type="button" onClick={() => deleteStaff(member)} disabled={deletingId === member.id} className="inline-flex items-center gap-1 rounded-md border border-[#ffdad6] px-2.5 py-1.5 font-semibold text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50">
-                        <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
-                        {deletingId === member.id ? "Deleting..." : "Delete"}
-                      </button>}
+                      {isBranch && <><button type="button" onClick={() => setOpenActionId(openActionId === member.id ? null : member.id)} aria-label={`More actions for ${member.name}`} aria-expanded={openActionId === member.id} aria-haspopup="menu" className="rounded-md p-2 text-[#5c7481] hover:bg-[#f4f8fb]"><span aria-hidden="true" className="material-symbols-outlined">more_vert</span></button>{openActionId === member.id && <div role="menu" className="absolute right-0 top-full z-20 mt-1 min-w-32 rounded-lg border border-[#e4edf2] bg-white p-1 text-left shadow-lg"><button type="button" role="menuitem" onClick={() => { setOpenActionId(null); deleteStaff(member); }} disabled={deletingId === member.id} className="flex w-full items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"><span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>{deletingId === member.id ? "Deleting..." : "Delete"}</button></div>}</>}
                     </div>
                   </td>
                 </tr>
               )) : (
-                <tr><td colSpan={5} className="py-10 text-center text-[#66808e]">{error ? "Staff could not be loaded." : "No staff found."}</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-[#66808e]">{error ? "Staff could not be loaded." : "No staff found. Try another search."}</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />
+        {totalPages > 1 && <TablePagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPageChange={setPage} loading={loading} />}
       </section>
 
       {selectedStaff && (

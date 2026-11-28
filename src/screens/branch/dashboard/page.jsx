@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  BadgeCheck, Building2, CalendarClock,
+  BadgeCheck, Building2,
   RefreshCw, ShieldCheck, UserRoundSearch, Users,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +17,6 @@ const metrics = [
   { key: "customers", label: "Customers", icon: Users },
   { key: "openLeads", label: "Open leads", icon: UserRoundSearch },
   { key: "policies", label: "Policies", icon: ShieldCheck },
-  { key: "openFollowUps", label: "Open follow-ups", icon: CalendarClock },
 ];
 
 const dashboardDemoSummary = { monthlySales: 482500 };
