@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState } from "react";
 import { branchService } from "@/services/branch-service";
 import toast from "react-hot-toast";
@@ -20,7 +21,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      toast.error("Branch name is required.");
+      setFieldErrors({ name: "This field is required." });
       return;
     }
     try {
@@ -36,8 +37,8 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
         : apiErrors && typeof apiErrors === "object"
           ? Object.fromEntries(Object.entries(apiErrors).map(([field, value]) => [field, Array.isArray(value) ? value.join(", ") : String(value)]))
           : {};
-      setFieldErrors(normalizedErrors);
       const messages = Object.values(normalizedErrors);
+      setFieldErrors({});
       toast.error(messages.length ? messages.join(" · ") : (err.message && err.message !== "Validation failed" ? err.message : "Please check the highlighted fields and try again."));
     } finally {
       setSubmitting(false);
@@ -63,7 +64,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
         <div className="px-6 py-4 bg-[#f4f8fb] flex items-start justify-between border-b border-[#d8e5ec]">
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#075778] text-xl">add_business</span>
+              <MaterialSymbol className="text-[#075778] text-xl">add_business</MaterialSymbol>
               <h2 className="text-[18px] font-bold text-[#183d50]">Create New Branch</h2>
             </div>
             <p className="text-[13px] text-[#5c7481] mt-0.5">
@@ -76,12 +77,12 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
             className="p-1.5 rounded-lg text-[#5c7481] hover:bg-[#d8e5ec] hover:text-[#183d50] transition-colors"
             title="Close Panel"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <MaterialSymbol className="text-xl">close</MaterialSymbol>
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
+        <form id="create-branch-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
           {/* Section 1 */}
           <div className="flex flex-col gap-2">
             <span className="text-[11px] uppercase tracking-wider text-[#5c7481] font-bold">1. Entity Identification</span>
@@ -115,7 +116,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   Username <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-2.5 text-[#66808e] text-base pointer-events-none">person</span>
+                  <MaterialSymbol className="absolute left-2.5 text-[#66808e] text-base pointer-events-none">person</MaterialSymbol>
                   <input
                     type="text"
                     value={formData.username}
@@ -132,7 +133,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   Temporary Password <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-2.5 text-[#66808e] text-base pointer-events-none">lock</span>
+                  <MaterialSymbol className="absolute left-2.5 text-[#66808e] text-base pointer-events-none">lock</MaterialSymbol>
                   <input
                     type={showPassword ? "text" : "password"}
                     value={formData.password}
@@ -146,9 +147,8 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-2.5 text-[#5c7481] hover:text-[#183d50] transition-colors"
                   >
-                    <span className="material-symbols-outlined text-lg">
-                      {showPassword ? "visibility_off" : "visibility"}
-                    </span>
+                    <MaterialSymbol className="text-lg">
+                      {showPassword ? "visibility_off" : "visibility"}</MaterialSymbol>
                   </button>
                 </div>
                 {fieldError("password")}
@@ -170,7 +170,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   Phone Number <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-2.5 text-[#66808e] text-base pointer-events-none">call</span>
+                  <MaterialSymbol className="absolute left-2.5 text-[#66808e] text-base pointer-events-none">call</MaterialSymbol>
                   <input
                     type="tel"
                     value={formData.phone}
@@ -187,7 +187,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
                   Dispatch Email <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-2.5 text-[#66808e] text-base pointer-events-none">mail</span>
+                  <MaterialSymbol className="absolute left-2.5 text-[#66808e] text-base pointer-events-none">mail</MaterialSymbol>
                   <input
                     type="email"
                     value={formData.email}
@@ -227,14 +227,13 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
             Cancel
           </button>
           <button
-            type="button"
-            onClick={handleSubmit}
+            type="submit"
+            form="create-branch-form"
             disabled={submitting}
             className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#075778] text-[#ffffff] hover:opacity-95 text-xs font-bold transition-all shadow-md disabled:opacity-50"
           >
-            <span className="material-symbols-outlined text-base">
-              {submitting ? "sync" : "check_circle"}
-            </span>
+            <MaterialSymbol className="text-base">
+              {submitting ? "sync" : "check_circle"}</MaterialSymbol>
             <span>{submitting ? "Provisioning..." : "Create Branch"}</span>
           </button>
         </div>

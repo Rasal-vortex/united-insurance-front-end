@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck, Building2,
   RefreshCw, ShieldCheck, UserRoundSearch, Users,
-} from "lucide-react";
+} from "@/components/ui/material-icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

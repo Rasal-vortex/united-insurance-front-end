@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState, useEffect } from "react";
 import { policyService } from "@/services/policy-service";
 import { insurerService } from "@/services/insurer-service";
@@ -6,6 +7,19 @@ import toast from "react-hot-toast";
 import { formatCurrency, formatDate, getDaysLeft } from "@/lib/utils";
 import { CreatePolicyDialog } from "@/components/dialogs/create-policy-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+
+const vehicleCategoryOptions = [
+  { value: "TWO_WHEELER", label: "Two-wheeler" },
+  { value: "FOUR_WHEELER", label: "Four-wheeler" },
+  { value: "COMMERCIAL", label: "Commercial" },
+];
+const getVehicleCategoryLabel = (value) => {
+  const normalizedValue = String(value ?? "").toUpperCase();
+  return (
+    vehicleCategoryOptions.find((option) => option.value === normalizedValue)
+      ?.label || value || "—"
+  );
+};
 
 export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const isBranch = user?.userType === "BRANCH";
@@ -31,16 +45,12 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     policyNumber: "",
     insurerType: "UNITED",
     insurerId: "",
-    product: "",
     premium: "",
-    startDate: "",
     expiryDate: "",
     status: "",
     insuranceClass: "FIRST_CLASS",
     vehicleNumber: "",
     vehicleType: "",
-    amountPartOne: "",
-    amountPartTwo: "",
   });
   const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
@@ -179,11 +189,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         policyNumber: detail.policyNumber ?? "",
         insurerType: detail.insurerType ?? "UNITED",
         insurerId: detail.insurerId ?? "",
-        product: detail.product ?? "",
         premium: detail.premium ?? "",
-        startDate: detail.startDate
-          ? String(detail.startDate).slice(0, 10)
-          : "",
         expiryDate: detail.expiryDate
           ? String(detail.expiryDate).slice(0, 10)
           : "",
@@ -191,8 +197,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         insuranceClass: detail.insuranceClass ?? "FIRST_CLASS",
         vehicleNumber: detail.vehicleNumber ?? "",
         vehicleType: detail.vehicleType ?? "",
-        amountPartOne: detail.amountPartOne ?? "",
-        amountPartTwo: detail.amountPartTwo ?? "",
       });
     } catch (err) {
       setEditError(err?.message || "Could not load policy details.");
@@ -207,9 +211,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     try {
       if (
         !editForm.policyNumber ||
-        !editForm.product ||
         !editForm.premium ||
-        !editForm.startDate ||
         !editForm.expiryDate
       ) {
         throw new Error("Complete all required policy fields before saving.");
@@ -224,21 +226,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         throw new Error(
           "Vehicle number and type are required for First Class policies.",
         );
-      if ((editForm.amountPartOne === "") !== (editForm.amountPartTwo === ""))
-        throw new Error("Enter both premium parts, or leave both blank.");
-      if (
-        editForm.amountPartOne !== "" &&
-        Math.round(
-          (Number(editForm.amountPartOne) + Number(editForm.amountPartTwo)) *
-            100,
-        ) !== Math.round(Number(editForm.premium) * 100)
-      )
-        throw new Error("Premium parts must add up to the policy premium.");
       const payload = {
         policyNumber: editForm.policyNumber,
-        product: editForm.product,
         premium: Number(editForm.premium),
-        startDate: new Date(editForm.startDate).toISOString(),
         expiryDate: new Date(editForm.expiryDate).toISOString(),
         status: editForm.status,
         insuranceClass: editForm.insuranceClass,
@@ -248,12 +238,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               vehicleType: editForm.vehicleType.trim(),
             }
           : { vehicleNumber: null, vehicleType: null, vehicleDetails: null }),
-        ...(editForm.amountPartOne !== "" && editForm.amountPartTwo !== ""
-          ? {
-              amountPartOne: Number(editForm.amountPartOne),
-              amountPartTwo: Number(editForm.amountPartTwo),
-            }
-          : { amountPartOne: null, amountPartTwo: null }),
         ...(editForm.insurerType !== editingPolicy.insurerType ||
         (editForm.insurerType === "THIRD_PARTY" &&
           editForm.insurerId !== editingPolicy.insurerId)
@@ -281,66 +265,19 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     }
   };
 
-  const handleExportCSV = () => {
-    const headers = [
-      "Policy Number",
-      "Customer",
-      "Insurer",
-      "Product",
-      "Type",
-      "Premium",
-      "Start Date",
-      "Expiry Date",
-      "Status",
-    ];
-    const rows = policies.map((p) => [
-      p.policyNumber,
-      p.customerId ? "Linked customer" : "",
-      p.insurer,
-      p.product,
-      p.premium,
-      p.startDate,
-      p.expiryDate,
-      p.status,
-    ]);
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((r) => r.map((c) => `"${c}"`).join(",")),
-    ].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `policies_export_${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const getProductIcon = (product) => {
-    const p = product.toLowerCase();
-    if (p.includes("auto") || p.includes("motor")) return "directions_car";
-    if (p.includes("property") || p.includes("commercial")) return "apartment";
-    if (p.includes("life")) return "favorite";
-    if (p.includes("marine") || p.includes("cargo")) return "local_shipping";
-    if (p.includes("health")) return "health_and_safety";
-    if (p.includes("cyber") || p.includes("liability")) return "security";
-    if (p.includes("home") || p.includes("condo")) return "home";
-    return "policy";
-  };
-
   const getStatusBadge = (status) => {
     if (status === "ACTIVE") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#075778]/10 text-[#075778] uppercase">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#075778]" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e8f5e9] text-[#2e7d32] uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#43a047]" />
           Active
         </span>
       );
     }
     if (status === "EXPIRED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e4f1f7] text-[#5c7481] uppercase">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#66808e]" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ffebee] text-[#b3261e] uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#d32f2f]" />
           Expired
         </span>
       );
@@ -355,9 +292,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
 
   const editFields = [
     ["policyNumber", "Policy Number", "text"],
-    ["product", "Product", "text"],
     ["premium", "Premium / fixed amount (₹)", "number"],
-    ["startDate", "Start Date", "date"],
     ["expiryDate", "Expiry Date", "date"],
   ];
 
@@ -383,7 +318,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
       ["Customer address", customer.address || policyDetail?.customerAddress],
       ["Insurer", policyDetail?.insurer],
       ["Insurer type", policyDetail?.insurerType?.replaceAll("_", " ")],
-      ["Product", policyDetail?.product],
       ["Insurance class", insuranceClass?.replaceAll("_", " ") || "—"],
       [
         "Premium",
@@ -391,28 +325,15 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
           ? formatCurrency(policyDetail.premium)
           : null,
       ],
-      [
-        "Premium part one",
-        policyDetail?.amountPartOne != null
-          ? formatCurrency(policyDetail.amountPartOne)
-          : null,
-      ],
-      [
-        "Premium part two",
-        policyDetail?.amountPartTwo != null
-          ? formatCurrency(policyDetail.amountPartTwo)
-          : null,
-      ],
       ...(normalizedInsuranceClass === "FIRST_CLASS"
         ? [
             ["Vehicle number", policyDetail?.vehicleNumber],
-            ["Vehicle type", policyDetail?.vehicleType],
+            [
+              "Vehicle Category",
+              getVehicleCategoryLabel(policyDetail?.vehicleType),
+            ],
           ]
         : []),
-      [
-        "Start date",
-        policyDetail?.startDate ? formatDate(policyDetail.startDate) : null,
-      ],
       [
         "Expiry date",
         policyDetail?.expiryDate ? formatDate(policyDetail.expiryDate) : null,
@@ -485,14 +406,13 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
             >
               Home
             </span>
-            <span className="material-symbols-outlined text-[13px]">
-              chevron_right
-            </span>
+            <MaterialSymbol className="text-[13px]">
+              chevron_right</MaterialSymbol>
             <span className="text-[#183d50] font-bold">Policies</span>
           </div>
           <div className="flex items-center gap-2 mt-1">
             <h1 className="text-2xl font-bold text-[#183d50] tracking-tight">
-              Policies Management
+              Policies
             </h1>
             <span className="bg-[#e4f1f7] text-[#164156] text-xs px-2.5 py-0.5 rounded-full font-bold">
               {total.toLocaleString()} Records
@@ -504,125 +424,78 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto">
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#183d50] text-xs font-semibold rounded-lg shadow-xs transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[18px] text-[#5c7481]">
-              file_download
-            </span>
-            <span>Export CSV</span>
-          </button>
           {isBranch && (
             <button
               type="button"
               onClick={() => setCreateModalOpen(true)}
               className="flex items-center gap-1.5 px-3.5 py-2 bg-[#075778] hover:opacity-95 text-[#ffffff] text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">
-                add_circle
-              </span>
-              <span>+ Create Policy</span>
+              <MaterialSymbol className="text-[18px]">
+                add_circle</MaterialSymbol>
+              <span>Create Policy</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Active Book Volume
+              Active Policies
             </span>
             <div className="w-7 h-7 rounded-lg bg-[#f4f8fb] flex items-center justify-center text-[#183d50]">
-              <span className="material-symbols-outlined text-[18px]">
-                verified_user
-              </span>
+              <MaterialSymbol className="text-[18px]">
+                verified</MaterialSymbol>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline">
             <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
               {activePolicyCount}
             </span>
-            <span className="text-[11px] text-[#075778] bg-[#e4edf2] px-2 py-0.5 rounded-md font-bold">
-              On this page
-            </span>
           </div>
           <div className="mt-2 text-[#5c7481] text-[11px]">
-            Active policies in current results
+            Currently active insurance policies
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Gross Written Prem.
+              Total Premium
             </span>
             <div className="w-7 h-7 rounded-lg bg-[#f4f8fb] flex items-center justify-center text-[#183d50]">
-              <span className="material-symbols-outlined text-[18px]">
-                monetization_on
-              </span>
+              <MaterialSymbol className="text-[18px]">
+                currency_rupee</MaterialSymbol>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline">
             <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
               {formatCurrency(visiblePremium)}
             </span>
-            <span className="text-[11px] text-[#075778] bg-[#e4edf2] px-2 py-0.5 rounded-md font-bold">
-              On this page
-            </span>
           </div>
           <div className="mt-2 text-[#5c7481] text-[11px]">
-            Premium total in current results
+            Total premium in filtered results
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Expiring in 30 Days
+              Expiring Soon
             </span>
             <div className="w-7 h-7 rounded-lg bg-[#ffdad6] flex items-center justify-center text-[#93000a]">
-              <span className="material-symbols-outlined text-[18px]">
-                notification_important
-              </span>
+              <MaterialSymbol className="text-[18px]">
+                calendar_clock</MaterialSymbol>
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="mt-3 flex items-baseline">
             <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
               {expiringSoonCount}
             </span>
-            <span className="text-[11px] text-[#93000a] bg-[#ffdad6] px-2 py-0.5 rounded-md font-bold">
-              On this page
-            </span>
           </div>
           <div className="mt-2 text-[#5c7481] text-[11px]">
-            Active policies expiring within 30 days
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Lapse Rate
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-[#f4f8fb] flex items-center justify-center text-[#183d50]">
-              <span className="material-symbols-outlined text-[18px]">
-                trending_down
-              </span>
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
-              —
-            </span>
-            <span className="text-[11px] text-[#075778] bg-[#e4edf2] px-2 py-0.5 rounded-md font-bold">
-              Not returned
-            </span>
-          </div>
-          <div className="mt-2 text-[#5c7481] text-[11px]">
-            Lapse rate is not provided by the policies API
+            Policies expiring within the next 30 days
           </div>
         </div>
       </div>
@@ -713,9 +586,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 onClick={fetchPolicies}
                 className="flex items-center gap-1 px-2.5 py-1.5 bg-[#f4f8fb] hover:bg-[#e4f1f7] rounded-lg text-[#183d50] transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">
-                  refresh
-                </span>
+                <MaterialSymbol className="text-[16px]">
+                  refresh</MaterialSymbol>
                 <span>Refresh</span>
               </button>
             </div>
@@ -723,57 +595,54 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
             <div className="md:col-span-5 relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3 text-[#66808e] text-lg">
-                search
-              </span>
+              <MaterialSymbol className="absolute left-3 text-[#66808e] text-lg">
+                search</MaterialSymbol>
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search by policy number, customer name, or insurer..."
-                className="w-full pl-9 pr-9 py-2 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778] border border-[#d8e5ec] transition-all"
+                placeholder="Search policy number, customer or insurer..."
+                className="h-10 w-full pl-9 pr-9 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778] border border-[#d8e5ec] transition-all"
               />
-              {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear policy search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
+              {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear policy search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3 text-[#5c7481] text-lg">
-                corporate_fare
-              </span>
+              <MaterialSymbol className="absolute left-3 text-[#5c7481] text-lg">
+                corporate_fare</MaterialSymbol>
               <select
                 value={selectedInsurer}
                 onChange={(e) => {
                   setSelectedInsurer(e.target.value);
                   setPage(1);
                 }}
-                className="w-full pl-9 pr-8 py-2 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] focus:outline-none focus:bg-white border border-[#d8e5ec] appearance-none cursor-pointer"
+                className="h-10 w-full pl-9 pr-8 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] focus:outline-none focus:bg-white border border-[#d8e5ec] appearance-none cursor-pointer"
               >
-                <option value="">All Insurers (Institutional)</option>
+                <option value="">All Insurers</option>
                 {insurerOptions.map((insurer) => (
                   <option key={insurer} value={insurer}>
                     {insurer}
                   </option>
                 ))}
               </select>
-              <span className="material-symbols-outlined absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
-                expand_more
-              </span>
+              <MaterialSymbol className="absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
+                expand_more</MaterialSymbol>
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3 text-[#5c7481] text-lg">
-                calendar_today
-              </span>
+              <MaterialSymbol className="absolute left-3 text-[#5c7481] text-lg">
+                calendar_today</MaterialSymbol>
               <input
                 type="text"
                 readOnly
-                value="Date range not provided by API"
-                className="w-full pl-9 pr-8 py-2 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] border border-[#d8e5ec] cursor-pointer focus:outline-none"
+                value=""
+                placeholder="Select date range"
+                aria-label="Select date range"
+                className="h-10 w-full pl-9 pr-8 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] border border-[#d8e5ec] cursor-pointer focus:outline-none"
               />
-              <span className="material-symbols-outlined absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
-                date_range
-              </span>
+              <MaterialSymbol className="absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
+                date_range</MaterialSymbol>
             </div>
 
             <div className="md:col-span-1 flex justify-end">
@@ -781,11 +650,10 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 type="button"
                 onClick={clearFilters}
                 title="Clear all filters"
-                className="w-full h-9 flex items-center justify-center bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#5c7481] hover:text-[#183d50] rounded-lg border border-[#d8e5ec] transition-colors"
+                className="h-10 w-full flex items-center justify-center bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#5c7481] hover:text-[#183d50] rounded-lg border border-[#d8e5ec] transition-colors"
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  filter_alt_off
-                </span>
+                <MaterialSymbol className="text-[18px]">
+                  tune</MaterialSymbol>
               </button>
             </div>
           </div>
@@ -801,12 +669,11 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         )}
 
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-[#f4f8fb]/70 text-[#5c7481] text-[11px] font-bold uppercase tracking-wider h-10 select-none border-b border-[#e4edf2]">
                 <th className="px-3 py-2">Policy Number</th>
                 <th className="px-3 py-2">Customer</th>
-                <th className="px-3 py-2">Product</th>
                 <th className="px-3 py-2 text-right">Premium / amount</th>
                 <th className="px-3 py-2">Expiry Date</th>
                 <th className="px-3 py-2">Status</th>
@@ -816,10 +683,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
             <tbody className="divide-y divide-[#e4edf2] text-xs text-[#183d50]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#66808e]">
-                    <span className="material-symbols-outlined text-3xl animate-spin text-[#075778]">
-                      refresh
-                    </span>
+                  <td colSpan={6} className="py-12 text-center text-[#66808e]">
+                    <MaterialSymbol className="text-3xl animate-spin text-[#075778]">
+                      refresh</MaterialSymbol>
                     <p className="mt-2 text-xs">
                       Loading underwritten policy ledger...
                     </p>
@@ -827,10 +693,9 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 </tr>
               ) : visiblePolicies.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#66808e]">
-                    <span className="material-symbols-outlined text-4xl text-[#66808e]">
-                      search_off
-                    </span>
+                  <td colSpan={6} className="py-12 text-center text-[#66808e]">
+                    <MaterialSymbol className="text-4xl text-[#66808e]">
+                      search_off</MaterialSymbol>
                     <p className="mt-2 text-sm font-semibold text-[#183d50]">
                       No policy records found
                     </p>
@@ -857,9 +722,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           className="flex items-center gap-1.5 text-left hover:text-[#075778] hover:underline"
                         >
                           <span>{p.policyNumber}</span>
-                          <span className="material-symbols-outlined text-[14px] text-[#66808e] opacity-0 group-hover:opacity-100 transition-opacity">
-                            open_in_new
-                          </span>
+                          <MaterialSymbol className="text-[14px] text-[#66808e] opacity-0 group-hover:opacity-100 transition-opacity">
+                            open_in_new</MaterialSymbol>
                         </button>
                       </td>
                       <td className="px-3 py-3">
@@ -874,14 +738,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                               {p.customerName || "—"}
                             </span>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-1.5 text-[#183d50]">
-                          <span className="material-symbols-outlined text-[16px] text-[#66808e]">
-                            {getProductIcon(p.product)}
-                          </span>
-                          <span>{p.product}</span>
                         </div>
                       </td>
                       <td className="px-3 py-3 text-right font-mono font-bold text-[#183d50] tabular-nums">
@@ -915,9 +771,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                             }
                             className="p-1.5 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                           >
-                            <span className="material-symbols-outlined text-[18px]">
-                              more_vert
-                            </span>
+                            <MaterialSymbol className="text-[18px]">
+                              more_vert</MaterialSymbol>
                           </button>
                           {openDropdownId === p.id && (
                             <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-[#e4edf2] z-30 py-1 text-left text-xs font-medium text-[#183d50] animate-in fade-in duration-100">
@@ -929,9 +784,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                 }}
                                 className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f4f8fb] transition-colors"
                               >
-                                <span className="material-symbols-outlined text-[16px] text-[#5c7481]">
-                                  visibility
-                                </span>
+                                <MaterialSymbol className="text-[16px] text-[#5c7481]">
+                                  visibility</MaterialSymbol>
                                 <span>View Policy Details</span>
                               </button>
                               {isBranch && (
@@ -943,9 +797,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                   }}
                                   className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f4f8fb] transition-colors"
                                 >
-                                  <span className="material-symbols-outlined text-[16px] text-[#5c7481]">
-                                    edit
-                                  </span>
+                                  <MaterialSymbol className="text-[16px] text-[#5c7481]">
+                                    edit</MaterialSymbol>
                                   <span>Edit Policy</span>
                                 </button>
                               )}
@@ -987,9 +840,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] text-[#5c7481] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e4f1f7] transition-colors"
             >
-              <span className="material-symbols-outlined text-[18px]">
-                chevron_left
-              </span>
+              <MaterialSymbol className="text-[18px]">
+                chevron_left</MaterialSymbol>
             </button>
             <button
               type="button"
@@ -1052,9 +904,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#183d50] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <span className="material-symbols-outlined text-[18px]">
-                chevron_right
-              </span>
+              <MaterialSymbol className="text-[18px]">
+                chevron_right</MaterialSymbol>
             </button>
           </div>}
         </div>
@@ -1225,8 +1076,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                     />
                   </label>
                   <label className="flex flex-col gap-1 text-xs font-semibold">
-                    Vehicle type
-                    <input
+                    Vehicle Category
+                    <select
                       required
                       value={editForm.vehicleType}
                       onChange={(event) =>
@@ -1235,43 +1086,18 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           vehicleType: event.target.value,
                         })
                       }
-                      className="rounded-lg border border-[#d8e5ec] px-3 py-2 text-sm font-normal"
-                    />
+                      className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"
+                    >
+                      <option value="">Select vehicle category</option>
+                      {vehicleCategoryOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 </>
               )}
-              <label className="flex flex-col gap-1 text-xs font-semibold">
-                Premium part one
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={editForm.amountPartOne}
-                  onChange={(event) =>
-                    setEditForm({
-                      ...editForm,
-                      amountPartOne: event.target.value,
-                    })
-                  }
-                  className="rounded-lg border border-[#d8e5ec] px-3 py-2 text-sm font-normal"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold">
-                Premium part two
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={editForm.amountPartTwo}
-                  onChange={(event) =>
-                    setEditForm({
-                      ...editForm,
-                      amountPartTwo: event.target.value,
-                    })
-                  }
-                  className="rounded-lg border border-[#d8e5ec] px-3 py-2 text-sm font-normal"
-                />
-              </label>
               <label className="flex flex-col gap-1 text-xs font-semibold">
                 Status
                 <select

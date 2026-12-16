@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { Building2, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from "@/components/ui/material-icons";
 import { authService } from "@/services/auth-service";
 
 const TEST_CREDENTIALS = {

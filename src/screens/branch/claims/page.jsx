@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState, useEffect } from "react";
 import { claimService } from "@/services/claim-service";
 import { formatCurrency, formatDate, getInitials } from "@/lib/utils";
@@ -155,7 +156,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
             <span className="hover:text-[#183d50] cursor-pointer" onClick={() => onNavigate("/branch/dashboard")}>
               Home
             </span>
-            <span className="material-symbols-outlined text-xs">chevron_right</span>
+            <MaterialSymbol className="text-xs">chevron_right</MaterialSymbol>
             <span className="text-[#183d50] font-bold">Claims</span>
           </div>
           <h1 className="text-3xl font-bold text-[#183d50] tracking-tight">Claims</h1>
@@ -169,7 +170,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
             onClick={handleExportClaims}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#e4edf2] shadow-xs hover:bg-[#f4f8fb] text-[#183d50] text-xs font-bold transition-all cursor-pointer"
           >
-            <span className="material-symbols-outlined text-base text-[#5c7481]">ios_share</span>
+            <MaterialSymbol className="text-base text-[#5c7481]">ios_share</MaterialSymbol>
             <span>Export Claims</span>
           </button>
           {isBranch && (
@@ -178,7 +179,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               onClick={() => setCreateClaimModalOpen(true)}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#075778] text-[#ffffff] hover:opacity-95 shadow-sm text-xs font-bold transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">add_circle</span>
+              <MaterialSymbol className="text-base">add_circle</MaterialSymbol>
               <span>+ File New Claim</span>
             </button>
           )}
@@ -192,7 +193,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               <span className="w-2.5 h-2.5 rounded-full bg-[#e4f1f7] animate-pulse" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Pending Review</span>
             </div>
-            <span className="material-symbols-outlined text-[#5c7481] text-xl">pending_actions</span>
+            <MaterialSymbol className="text-[#5c7481] text-xl">pending_actions</MaterialSymbol>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
@@ -212,7 +213,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               <span className="w-2.5 h-2.5 rounded-full bg-[#075778]" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Approved claims</span>
             </div>
-            <span className="material-symbols-outlined text-[#075778] text-xl">account_balance</span>
+            <MaterialSymbol className="text-[#075778] text-xl">account_balance</MaterialSymbol>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
@@ -232,7 +233,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               <span className="w-2.5 h-2.5 rounded-full bg-[#526b78]" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c7481]">Settled claims</span>
             </div>
-            <span className="material-symbols-outlined text-[#183d50] text-xl">fact_check</span>
+            <MaterialSymbol className="text-[#183d50] text-xl">fact_check</MaterialSymbol>
           </div>
           <div className="my-1">
             <div className="flex items-baseline gap-2">
@@ -250,7 +251,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
       <div className="flex flex-col gap-3 p-4 bg-white border border-[#e4edf2] rounded-xl shadow-xs">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-lg">
-            <span className="material-symbols-outlined absolute left-3 top-2.5 text-[#66808e] text-lg">search</span>
+            <MaterialSymbol className="absolute left-3 top-2.5 text-[#66808e] text-lg">search</MaterialSymbol>
             <input
               type="text"
               value={searchTerm}
@@ -273,14 +274,13 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               >
                 <option value="">Policy type filter unavailable</option>
               </select>
-              <span className="material-symbols-outlined absolute right-2 top-2.5 text-[#5c7481] text-base pointer-events-none">
-                expand_more
-              </span>
+              <MaterialSymbol className="absolute right-2 top-2.5 text-[#5c7481] text-base pointer-events-none">
+                expand_more</MaterialSymbol>
             </div>
             <div className="flex items-center bg-[#f4f8fb] border border-[#d8e5ec] px-3 py-2 rounded-lg gap-2 cursor-default text-[#183d50]">
-              <span className="material-symbols-outlined text-sm text-[#5c7481]">calendar_today</span>
+              <MaterialSymbol className="text-sm text-[#5c7481]">calendar_today</MaterialSymbol>
               <span className="text-xs font-medium">Date filter unavailable</span>
-              <span className="material-symbols-outlined text-xs text-[#5c7481]">arrow_drop_down</span>
+              <MaterialSymbol className="text-xs text-[#5c7481]">arrow_drop_down</MaterialSymbol>
             </div>
             <button
               type="button"
@@ -292,7 +292,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               className="p-2 text-[#5c7481] hover:text-[#183d50] rounded-lg hover:bg-[#f4f8fb] border border-[#d8e5ec] transition-colors"
               title="Clear Filters"
             >
-              <span className="material-symbols-outlined text-base">filter_alt_off</span>
+              <MaterialSymbol className="text-base">filter_alt_off</MaterialSymbol>
             </button>
           </div>
         </div>
@@ -343,14 +343,14 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#66808e]">
-                    <span className="material-symbols-outlined text-3xl animate-spin text-[#075778]">refresh</span>
+                    <MaterialSymbol className="text-3xl animate-spin text-[#075778]">refresh</MaterialSymbol>
                     <p className="mt-2 text-xs">Loading queue adjudication records...</p>
                   </td>
                 </tr>
               ) : claims.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#66808e]">
-                    <span className="material-symbols-outlined text-4xl text-[#66808e]">fact_check</span>
+                    <MaterialSymbol className="text-4xl text-[#66808e]">fact_check</MaterialSymbol>
                     <p className="mt-2 text-sm font-semibold text-[#183d50]">No claims matching filters</p>
                   </td>
                 </tr>
@@ -363,9 +363,8 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[#075778] text-base">
-                          {getPolicyTypeIcon(c.policyProduct)}
-                        </span>
+                        <MaterialSymbol className="text-[#075778] text-base">
+                          {getPolicyTypeIcon(c.policyProduct)}</MaterialSymbol>
                         <span className="font-mono font-bold text-[#183d50] group-hover:text-[#075778] transition-colors">
                           {c.claimNumber || "—"}
                         </span>
@@ -403,7 +402,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                           title="View Claim Details"
                           className="p-1 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                         >
-                          <span className="material-symbols-outlined text-lg">visibility</span>
+                          <MaterialSymbol className="text-lg">visibility</MaterialSymbol>
                         </button>
                         <div className="relative">
                           <button
@@ -414,7 +413,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                             aria-expanded={openActionId === c.id}
                             className="p-1 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                           >
-                            <span className="material-symbols-outlined text-lg">more_vert</span>
+                            <MaterialSymbol className="text-lg">more_vert</MaterialSymbol>
                           </button>
                           {openActionId === c.id && (
                             <div className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-[#e4edf2] bg-white py-1 text-left shadow-xl">
@@ -427,7 +426,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                                   }}
                                   className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#183d50] hover:bg-[#f4f8fb]"
                                 >
-                                  <span className="material-symbols-outlined text-base">edit</span>
+                                  <MaterialSymbol className="text-base">edit</MaterialSymbol>
                                   Edit claim status
                                 </button>
                               )}
@@ -439,7 +438,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                                 }}
                                 className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#183d50] hover:bg-[#f4f8fb]"
                               >
-                                <span className="material-symbols-outlined text-base">visibility</span>
+                                <MaterialSymbol className="text-base">visibility</MaterialSymbol>
                                 View details
                               </button>
                             </div>
@@ -469,7 +468,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="px-2.5 py-1.5 rounded-md bg-white border border-[#d8e5ec] text-[#5c7481] hover:bg-[#f4f8fb] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
             >
-              <span className="material-symbols-outlined text-xs">arrow_back</span> Prev
+              <MaterialSymbol className="text-xs">arrow_back</MaterialSymbol> Prev
             </button>
             <button
               type="button"
@@ -519,7 +518,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               className="px-2.5 py-1.5 rounded-md bg-white border border-[#d8e5ec] text-[#183d50] hover:bg-[#f4f8fb] font-semibold text-xs flex items-center gap-1 disabled:opacity-40"
             >
-              Next <span className="material-symbols-outlined text-xs">arrow_forward</span>
+              Next <MaterialSymbol className="text-xs">arrow_forward</MaterialSymbol>
             </button>
           </div>
         </div>

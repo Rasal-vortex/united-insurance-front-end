@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Menu, UserRound } from "@/components/ui/material-icons";
 
 const pageNames = {
   "/overview": "Overview", "/admin/overview": "Overview",

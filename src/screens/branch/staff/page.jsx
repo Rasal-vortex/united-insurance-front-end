@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useEffect, useState } from "react";
 import { staffService } from "@/services/staff-service";
 import { getAuthUser, getStoredSession } from "@/lib/auth";
@@ -108,8 +109,7 @@ export const StaffPage = ({ onNavigate, user }) => {
       status: editForm.status.trim(),
     };
     if (!input.name || !input.designation || !input.status) {
-      setEditError("Name, designation, and status are required.");
-      toast.error("Name, designation, and status are required.");
+      setEditError("This field is required.");
       return;
     }
     setSavingEdit(true);
@@ -180,7 +180,7 @@ export const StaffPage = ({ onNavigate, user }) => {
         <div>
           <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#5c7481]">
             <button type="button" onClick={() => onNavigate("/branch/policies")} className="hover:text-[#183d50]">Home</button>
-            <span aria-hidden="true" className="material-symbols-outlined text-[13px]">chevron_right</span>
+            <MaterialSymbol aria-hidden="true" className="text-[13px]">chevron_right</MaterialSymbol>
             <span className="font-bold text-[#183d50]">Staff</span>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#183d50]">Staff</h1>
@@ -188,18 +188,18 @@ export const StaffPage = ({ onNavigate, user }) => {
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
         {isBranch && <button type="button" onClick={() => { setCreateError(""); setCreateOpen(true); }} className="inline-flex items-center gap-2 rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff]">
-          <span aria-hidden="true" className="material-symbols-outlined text-base">person_add</span>
+          <MaterialSymbol aria-hidden="true" className="text-base">person_add</MaterialSymbol>
           Add Staff
         </button>}
         <button type="button" onClick={fetchStaff} disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff] disabled:opacity-50">
-          <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
+          <MaterialSymbol aria-hidden="true" className="text-base">refresh</MaterialSymbol>
           {loading ? "Loading..." : "Refresh"}
         </button></div>
       </header>
 
       <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
         <label htmlFor="staff-search" className="sr-only">Search staff</label>
-        <div className="relative max-w-lg"><input id="staff-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search staff by name, designation, or status..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />{searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear staff search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}</div>
+        <div className="relative max-w-lg"><input id="staff-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search staff by name, designation, or status..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />{searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear staff search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}</div>
       </section>
 
       {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
@@ -235,12 +235,12 @@ export const StaffPage = ({ onNavigate, user }) => {
                   <td className="px-5 py-3 text-right">
                     <div className="relative inline-flex items-center gap-1">
                       <button type="button" onClick={() => openStaffDetails(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
-                        <span aria-hidden="true" className="material-symbols-outlined text-sm">visibility</span><span className="sr-only">View</span>
+                        <MaterialSymbol aria-hidden="true" className="text-sm">visibility</MaterialSymbol><span className="sr-only">View</span>
                       </button>
                       {isBranch && <button type="button" onClick={() => openStaffEdit(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
-                        <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span><span className="sr-only">Edit</span>
+                        <MaterialSymbol aria-hidden="true" className="text-sm">edit</MaterialSymbol><span className="sr-only">Edit</span>
                       </button>}
-                      {isBranch && <><button type="button" onClick={() => setOpenActionId(openActionId === member.id ? null : member.id)} aria-label={`More actions for ${member.name}`} aria-expanded={openActionId === member.id} aria-haspopup="menu" className="rounded-md p-2 text-[#5c7481] hover:bg-[#f4f8fb]"><span aria-hidden="true" className="material-symbols-outlined">more_vert</span></button>{openActionId === member.id && <div role="menu" className="absolute right-0 top-full z-20 mt-1 min-w-32 rounded-lg border border-[#e4edf2] bg-white p-1 text-left shadow-lg"><button type="button" role="menuitem" onClick={() => { setOpenActionId(null); deleteStaff(member); }} disabled={deletingId === member.id} className="flex w-full items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"><span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>{deletingId === member.id ? "Deleting..." : "Delete"}</button></div>}</>}
+                      {isBranch && <><button type="button" onClick={() => setOpenActionId(openActionId === member.id ? null : member.id)} aria-label={`More actions for ${member.name}`} aria-expanded={openActionId === member.id} aria-haspopup="menu" className="rounded-md p-2 text-[#5c7481] hover:bg-[#f4f8fb]"><MaterialSymbol aria-hidden="true" className="">more_vert</MaterialSymbol></button>{openActionId === member.id && <div role="menu" className="absolute right-0 top-full z-20 mt-1 min-w-32 rounded-lg border border-[#e4edf2] bg-white p-1 text-left shadow-lg"><button type="button" role="menuitem" onClick={() => { setOpenActionId(null); deleteStaff(member); }} disabled={deletingId === member.id} className="flex w-full items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"><MaterialSymbol aria-hidden="true" className="text-sm">delete</MaterialSymbol>{deletingId === member.id ? "Deleting..." : "Delete"}</button></div>}</>}
                     </div>
                   </td>
                 </tr>
@@ -261,7 +261,7 @@ export const StaffPage = ({ onNavigate, user }) => {
                 <h2 id="staff-detail-title" className="text-lg font-bold text-[#183d50]">Staff details</h2>
               </div>
               <button type="button" onClick={() => setSelectedStaff(null)} disabled={detailLoading} aria-label="Close staff details" className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50">
-                <span aria-hidden="true" className="material-symbols-outlined">close</span>
+                <MaterialSymbol aria-hidden="true" className="">close</MaterialSymbol>
               </button>
             </div>
             {detailLoading ? <p className="py-4 text-sm text-[#66808e]">Loading staff details...</p> : (
@@ -289,7 +289,7 @@ export const StaffPage = ({ onNavigate, user }) => {
                 <p className="mt-1 text-xs text-[#5c7481]">Update staff details</p>
               </div>
               <button type="button" onClick={() => setEditingStaff(null)} disabled={savingEdit || editLoading} aria-label="Close staff edit form" className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50">
-                <span aria-hidden="true" className="material-symbols-outlined">close</span>
+                <MaterialSymbol aria-hidden="true" className="">close</MaterialSymbol>
               </button>
             </div>
             {editLoading ? <p className="py-4 text-sm text-[#66808e]">Loading staff details...</p> : (

@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useCallback, useEffect, useState } from "react";
 import { renewalService } from "@/services/renewal-service";
 import { formatDate } from "@/lib/utils";
@@ -53,7 +54,7 @@ export const RenewalsPage = ({ onNavigate }) => {
         <div>
           <div className="flex items-center gap-1 text-[#5c7481] text-[11px] uppercase tracking-wider font-semibold">
             <button type="button" className="hover:text-[#183d50]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+            <MaterialSymbol className="text-[13px]">chevron_right</MaterialSymbol>
             <span className="text-[#183d50] font-bold">Renewals</span>
           </div>
           <div className="flex items-center gap-2 mt-1">

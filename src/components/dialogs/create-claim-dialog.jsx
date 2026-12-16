@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState, useEffect } from "react";
 import { customerService } from "@/services/customer-service";
 import { policyService } from "@/services/policy-service";
@@ -40,7 +41,7 @@ export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
     e.preventDefault();
     setErrorMessage(null);
     if (!formData.customerId || !formData.claimDate) {
-      setErrorMessage("Customer and Claim Date are required");
+      setErrorMessage("This field is required.");
       return;
     }
     try {
@@ -72,7 +73,7 @@ export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
         <div className="px-6 py-4 bg-[#f4f8fb] border-b border-[#d8e5ec] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#075778] text-[#ffffff] flex items-center justify-center">
-              <span className="material-symbols-outlined text-lg">health_and_safety</span>
+              <MaterialSymbol className="text-lg">health_and_safety</MaterialSymbol>
             </div>
             <div>
               <h2 className="text-[17px] font-bold text-[#183d50] leading-tight">File New Insurance Claim</h2>
@@ -84,15 +85,15 @@ export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#66808e] hover:bg-[#e4f1f7] hover:text-[#183d50] transition-colors"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <MaterialSymbol className="text-xl">close</MaterialSymbol>
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+        <form id="create-claim-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
           {errorMessage && (
             <div className="p-3 rounded-lg bg-[#ffdad6] border border-[#ba1a1a]/30 text-[#93000a] text-xs flex items-center gap-2">
-              <span className="material-symbols-outlined text-base">error</span>
+              <MaterialSymbol className="text-base">error</MaterialSymbol>
               <span>{errorMessage}</span>
             </div>
           )}
@@ -204,14 +205,13 @@ export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
             Cancel
           </button>
           <button
-            type="button"
-            onClick={handleSubmit}
+            type="submit"
+            form="create-claim-form"
             disabled={submitting}
             className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#075778] text-[#ffffff] hover:opacity-95 text-xs font-bold transition-all shadow-md disabled:opacity-50"
           >
-            <span className="material-symbols-outlined text-base">
-              {submitting ? "sync" : "add_circle"}
-            </span>
+            <MaterialSymbol className="text-base">
+              {submitting ? "sync" : "add_circle"}</MaterialSymbol>
             <span>{submitting ? "Filing..." : "+ File Claim"}</span>
           </button>
         </div>

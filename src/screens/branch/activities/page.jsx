@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useCallback, useEffect, useState } from "react";
 import { activityService } from "@/services/activity-service";
 
@@ -61,14 +62,14 @@ export const ActivitiesPage = ({ onNavigate }) => {
         <div>
           <div className="flex items-center gap-1 text-[#5c7481] text-[11px] uppercase tracking-wider font-semibold">
             <button type="button" className="hover:text-[#183d50]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+            <MaterialSymbol className="text-[13px]">chevron_right</MaterialSymbol>
             <span className="text-[#183d50] font-bold">Activities</span>
           </div>
           <h1 className="text-2xl font-bold text-[#183d50] tracking-tight mt-1">Activities</h1>
           <p className="text-xs text-[#5c7481]">Review recent changes across customer records.</p>
         </div>
         <button type="button" onClick={loadActivities} disabled={loading} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#075778] text-[#ffffff] hover:opacity-95 text-xs font-bold rounded-lg shadow-sm disabled:opacity-50">
-          <span className="material-symbols-outlined text-[18px]">refresh</span>
+          <MaterialSymbol className="text-[18px]">refresh</MaterialSymbol>
           <span>{loading ? "Refreshing…" : "Refresh"}</span>
         </button>
       </div>
@@ -113,7 +114,7 @@ export const ActivitiesPage = ({ onNavigate }) => {
           <section role="dialog" aria-modal="true" aria-labelledby="activity-details-title" className="bg-white rounded-xl p-6 max-w-lg w-full shadow-2xl border border-[#e4edf2]">
             <div className="flex items-center justify-between pb-3 border-b border-[#e4edf2]">
               <h2 id="activity-details-title" className="text-base font-bold text-[#183d50]">Activity details</h2>
-              <button type="button" onClick={() => setSelectedActivity(null)} aria-label="Close activity details"><span className="material-symbols-outlined">close</span></button>
+              <button type="button" onClick={() => setSelectedActivity(null)} aria-label="Close activity details"><MaterialSymbol className="">close</MaterialSymbol></button>
             </div>
             {detailLoading ? (
               <p className="py-6 text-sm text-[#66808e]">Loading details...</p>

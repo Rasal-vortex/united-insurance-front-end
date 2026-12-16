@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState } from "react";
 
 export const SettingsPage = ({ onNavigate }) => {
@@ -16,7 +17,7 @@ export const SettingsPage = ({ onNavigate }) => {
           <span className="hover:text-[#183d50] cursor-pointer" onClick={() => onNavigate("/branch/policies")}>
             Home
           </span>
-          <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+          <MaterialSymbol className="text-[13px]">chevron_right</MaterialSymbol>
           <span className="text-[#183d50] font-bold">Settings</span>
         </div>
         <h1 className="text-2xl font-bold text-[#183d50] tracking-tight mt-1">System & Branch Preferences</h1>
@@ -25,7 +26,7 @@ export const SettingsPage = ({ onNavigate }) => {
 
       {saved && (
         <div className="p-3 bg-[#075778] text-[#ffffff] rounded-lg text-xs font-semibold flex items-center gap-2">
-          <span className="material-symbols-outlined text-base">check_circle</span>
+          <MaterialSymbol className="text-base">check_circle</MaterialSymbol>
           <span>Preferences updated successfully!</span>
         </div>
       )}

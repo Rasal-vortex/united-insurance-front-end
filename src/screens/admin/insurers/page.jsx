@@ -1,5 +1,6 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useEffect, useState } from "react";
-import { MoreVertical, Pencil, Power } from "lucide-react";
+import { MoreVertical, Pencil, Power } from "@/components/ui/material-icons";
 import toast from "react-hot-toast";
 import { insurerService } from "@/services/insurer-service";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -134,9 +135,8 @@ export const InsurersPage = ({ onNavigate, user }) => {
             >
               Administration
             </button>
-            <span aria-hidden="true" className="material-symbols-outlined text-xs">
-              chevron_right
-            </span>
+            <MaterialSymbol aria-hidden="true" className="text-xs">
+              chevron_right</MaterialSymbol>
             <span className="font-bold text-[#183d50]">Insurers</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#183d50] lg:text-3xl">
@@ -161,9 +161,8 @@ export const InsurersPage = ({ onNavigate, user }) => {
               onClick={openCreate}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#075778] px-4 py-2.5 text-xs font-bold text-white hover:opacity-90"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-base">
-                add
-              </span>
+              <MaterialSymbol aria-hidden="true" className="text-base">
+                add</MaterialSymbol>
               Add Insurer
             </button>
           )}
@@ -175,12 +174,11 @@ export const InsurersPage = ({ onNavigate, user }) => {
           Search insurers
         </label>
         <div className="relative max-w-lg">
-          <span
+          <MaterialSymbol
             aria-hidden="true"
-            className="material-symbols-outlined pointer-events-none absolute left-3 top-2 text-lg text-[#66808e]"
+            className="pointer-events-none absolute left-3 top-2 text-lg text-[#66808e]"
           >
-            search
-          </span>
+            search</MaterialSymbol>
           <input
             id="insurer-search"
             type="search"
@@ -192,7 +190,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
             placeholder="Search by insurer name..."
             className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]"
           />
-          {search && <button type="button" onClick={() => { setSearch(""); setPage(1); }} aria-label="Clear insurer search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2] hover:text-[#183d50]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
+          {search && <button type="button" onClick={() => { setSearch(""); setPage(1); }} aria-label="Clear insurer search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2] hover:text-[#183d50]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}
         </div>
       </section>
 
@@ -339,7 +337,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
                 aria-label="Close insurer form"
                 className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50"
               >
-                <span aria-hidden="true" className="material-symbols-outlined">close</span>
+                <MaterialSymbol aria-hidden="true" className="">close</MaterialSymbol>
               </button>
             </div>
             <form onSubmit={saveInsurer} className="flex flex-col gap-4">

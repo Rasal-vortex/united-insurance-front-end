@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useEffect, useState } from "react";
 import { customerService } from "@/services/customer-service";
 import toast from "react-hot-toast";
@@ -5,7 +6,7 @@ import { getInitials } from "@/lib/utils";
 import { CreateCustomerDialog } from "@/components/dialogs/create-customer-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { MoreVertical, Pencil } from "lucide-react";
+import { MoreVertical, Pencil } from "@/components/ui/material-icons";
 
 const PAGE_SIZE = 10;
 
@@ -76,9 +77,8 @@ export const CustomersPage = ({ onNavigate, user }) => {
   const saveEdit = async (event) => {
     event.preventDefault();
     if (!editForm.name.trim() || !editForm.phone.trim()) {
-      const message = "Name and phone are required.";
+      const message = "This field is required.";
       setEditError(message);
-      toast.error(message);
       return;
     }
     setSaving(true);
@@ -168,12 +168,11 @@ export const CustomersPage = ({ onNavigate, user }) => {
             aria-label="Clear customer search"
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"
           >
-            <span
+            <MaterialSymbol
               aria-hidden="true"
-              className="material-symbols-outlined text-base"
+              className="text-base"
             >
-              close
-            </span>
+              close</MaterialSymbol>
           </button>
         )}
       </div>

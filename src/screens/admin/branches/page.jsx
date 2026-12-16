@@ -1,3 +1,4 @@
+import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { branchService } from "@/services/branch-service";
@@ -87,8 +88,7 @@ export const BranchesPage = ({ onNavigate }) => {
       status: editForm.status.trim(),
     };
     if (!input.name || !input.code || !input.status) {
-      setEditError("Name, code, and status are required.");
-      toast.error("Name, code, and status are required.");
+      setEditError("This field is required.");
       return;
     }
 
@@ -118,18 +118,18 @@ export const BranchesPage = ({ onNavigate }) => {
         <div>
           <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5c7481]">
             <button type="button" onClick={() => onNavigate("/admin/reports")} className="hover:text-[#183d50]">Administration</button>
-            <span aria-hidden="true" className="material-symbols-outlined text-xs">chevron_right</span>
+            <MaterialSymbol aria-hidden="true" className="text-xs">chevron_right</MaterialSymbol>
             <span className="font-bold text-[#183d50]">Branches</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#183d50] lg:text-3xl">Branches</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setCreateDialogOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#075778] px-4 py-2.5 text-xs font-bold text-[#ffffff] hover:opacity-90">
-            <span aria-hidden="true" className="material-symbols-outlined text-base">add</span>
+            <MaterialSymbol aria-hidden="true" className="text-base">add</MaterialSymbol>
             Add Branch
           </button>
           <button type="button" onClick={fetchBranches} disabled={loading} className="inline-flex items-center gap-1.5 rounded-lg bg-[#075778] px-4 py-2.5 text-xs font-bold text-[#ffffff] disabled:opacity-50">
-            <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
+            <MaterialSymbol aria-hidden="true" className="text-base">refresh</MaterialSymbol>
             {loading ? "Loading..." : "Refresh"}
           </button>
         </div>
@@ -138,9 +138,9 @@ export const BranchesPage = ({ onNavigate }) => {
       <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
         <label htmlFor="branch-search" className="sr-only">Search branches by name or code</label>
         <div className="relative flex max-w-lg items-center">
-          <span aria-hidden="true" className="material-symbols-outlined pointer-events-none absolute left-3 text-lg text-[#66808e]">search</span>
+          <MaterialSymbol aria-hidden="true" className="pointer-events-none absolute left-3 text-lg text-[#66808e]">search</MaterialSymbol>
           <input id="branch-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search branches by name or code..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
-          {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear branch search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><span aria-hidden="true" className="material-symbols-outlined text-base">close</span></button>}
+          {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear branch search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}
         </div>
       </section>
 
@@ -171,7 +171,7 @@ export const BranchesPage = ({ onNavigate }) => {
                   <td className="px-5 py-3"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${branch.status === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : "bg-[#f1f3f4] text-[#5c7481]"}`}><span className={`h-1.5 w-1.5 rounded-full ${branch.status === "ACTIVE" ? "bg-[#075778]" : "bg-[#66808e]"}`} />{branch.status ?? "—"}</span></td>
                   <td className="px-5 py-3 text-right">
                     <button type="button" onClick={() => openEdit(branch)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
-                      <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span>
+                      <MaterialSymbol aria-hidden="true" className="text-sm">edit</MaterialSymbol>
                       Edit
                     </button>
                   </td>
@@ -194,7 +194,7 @@ export const BranchesPage = ({ onNavigate }) => {
                 <p className="mt-1 text-xs text-[#5c7481]">Update branch details</p>
               </div>
               <button type="button" onClick={() => setEditingBranch(null)} disabled={savingEdit} aria-label="Close edit form" className="rounded p-1 text-[#5c7481] hover:bg-[#f4f8fb] disabled:opacity-50">
-                <span aria-hidden="true" className="material-symbols-outlined">close</span>
+                <MaterialSymbol aria-hidden="true" className="">close</MaterialSymbol>
               </button>
             </div>
             <form onSubmit={saveBranch} className="flex flex-col gap-4">

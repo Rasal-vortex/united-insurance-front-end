@@ -13,7 +13,7 @@ import {
   UserRoundSearch,
   Wallet,
   X,
-} from "lucide-react";
+} from "@/components/ui/material-icons";
 import Image from "next/image";
 
 const navigationGroups = [
