@@ -34,7 +34,7 @@ user includes `id`, `name`, `userType: "BRANCH"`, `branchId`, and
   "name": "North Branch",
   "code": "NORTH",
   "username": "north-branch",
-  "password": "change-this-password",
+  "password": "sample123",
   "phone": "+1-555-0100",
   "email": "north@example.com",
   "address": "North district"

@@ -70,7 +70,9 @@ export const AppSidebar = ({
     "/admin/reports": ["/reports"],
   };
   const isActive = (path) =>
-    currentPath === path || (aliases[path] || []).includes(currentPath);
+    currentPath === path ||
+    currentPath.startsWith(`${path}/`) ||
+    (aliases[path] || []).includes(currentPath);
 
   const handleLinkClick = (path, event) => {
     if (

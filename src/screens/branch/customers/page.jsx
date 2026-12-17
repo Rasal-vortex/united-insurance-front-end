@@ -7,10 +7,11 @@ import { CreateCustomerDialog } from "@/components/dialogs/create-customer-dialo
 import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { MoreVertical, Pencil } from "@/components/ui/material-icons";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
-export const CustomersPage = ({ onNavigate, user }) => {
+export const CustomersPage = ({ onNavigate, user, customerId }) => {
   const isBranch = user?.userType === "BRANCH";
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +31,23 @@ export const CustomersPage = ({ onNavigate, user }) => {
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
   const [openActionId, setOpenActionId] = useState(null);
+  const [customerDetail, setCustomerDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
+
+  useEffect(() => {
+    if (!customerId) return;
+    let cancelled = false;
+    setDetailLoading(true);
+    setDetailError("");
+    customerService.getCustomerById(customerId)
+      .then((response) => {
+        if (!cancelled) setCustomerDetail(response?.data ?? response);
+      })
+      .catch((err) => { if (!cancelled) setDetailError(err?.message || "Could not load customer details."); })
+      .finally(() => { if (!cancelled) setDetailLoading(false); });
+    return () => { cancelled = true; };
+  }, [customerId]);
 
   const fetchCustomers = async () => {
     setLoading(true);
@@ -111,6 +129,25 @@ export const CustomersPage = ({ onNavigate, user }) => {
       setError(err?.message || "Could not delete customer.");
     }
   };
+
+  if (customerId) return (
+    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 py-5 lg:px-8">
+      <button type="button" onClick={() => onNavigate("/branch/customers")} className="w-fit text-sm font-semibold text-[#075778] hover:underline">← Back to customers</button>
+      <section className="rounded-xl border border-[#e4edf2] bg-white p-5 shadow-sm sm:p-7">
+        {detailLoading ? <p className="py-12 text-center text-sm text-[#66808e]">Loading customer details…</p> : detailError ? <p role="alert" className="py-8 text-sm text-[#ba1a1a]">{detailError}</p> : customerDetail && <>
+          <h1 className="text-2xl font-bold text-[#183d50]">{customerDetail.name || "Customer"}</h1>
+          <p className="mt-1 text-sm text-[#5c7481]">{customerDetail.phone || "—"}</p>
+          <h2 className="mt-7 mb-3 text-lg font-bold text-[#183d50]">Policies</h2>
+          <div className="overflow-x-auto rounded-lg border border-[#e4edf2]">
+            <table className="w-full min-w-[480px] text-left text-sm">
+              <thead className="bg-[#f4f8fb] text-xs uppercase"><tr><th className="px-4 py-3">Policy Number</th><th className="px-4 py-3">Premium</th><th className="px-4 py-3">Created At</th></tr></thead>
+              <tbody>{(Array.isArray(customerDetail.policies) ? customerDetail.policies : []).length ? customerDetail.policies.map((policy) => <tr key={policy.id} className="border-t"><td className="px-4 py-3"><button type="button" onClick={() => onNavigate(`/branch/policies/${encodeURIComponent(policy.id)}`)} className="font-semibold text-[#075778] hover:underline">{policy.policyNumber || "—"}</button></td><td className="px-4 py-3">{policy.premium != null ? formatCurrency(policy.premium) : "—"}</td><td className="px-4 py-3">{policy.createdAt ? formatDate(policy.createdAt) : "—"}</td></tr>) : <tr><td colSpan="3" className="px-4 py-10 text-center text-[#66808e]">This customer has no policies yet.</td></tr>}</tbody>
+            </table>
+          </div>
+        </>}
+      </section>
+    </div>
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
@@ -208,7 +245,7 @@ export const CustomersPage = ({ onNavigate, user }) => {
                       <span className="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#e4f1f7] font-bold">
                         {getInitials(customer.name)}
                       </span>
-                      {customer.name || "—"}
+                      <button type="button" onClick={() => onNavigate(`/branch/customers/${encodeURIComponent(customer.id)}`)} className="font-semibold text-[#075778] hover:underline">{customer.name || "—"}</button>
                     </td>
                     <td className="px-5 py-3">{customer.phone || "—"}</td>
                     <td className="px-5 py-3 text-right">

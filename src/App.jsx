@@ -109,6 +109,10 @@ export default function App({ initialPath = "/overview" }) {
   if (user && !canAccessRoute(user.userType, currentPath)) return null;
 
   const renderContent = () => {
+    const customerDetailMatch = currentPath.match(/^\/(?:branch\/)?customers\/([^/]+)$/);
+    if (customerDetailMatch) {
+      return <CustomersPage onNavigate={navigate} user={user} customerId={decodeURIComponent(customerDetailMatch[1])} />;
+    }
     const policyDetailMatch = currentPath.match(/^\/(?:branch\/)?policies\/([^/]+)$/);
     if (policyDetailMatch) {
       return <PoliciesPage onNavigate={navigate} user={user} policyId={decodeURIComponent(policyDetailMatch[1])} />;

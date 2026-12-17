@@ -388,6 +388,22 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                     </div>
                   ))}
               </dl>
+              <section className="mt-8 border-t border-[#e4edf2] pt-6">
+                <h2 className="mb-4 text-lg font-bold text-[#183d50]">Account entries</h2>
+                {Array.isArray(policyDetail?.accountEntries) && policyDetail.accountEntries.length ? (
+                  <div className="flex flex-col gap-3">
+                    {policyDetail.accountEntries.map((entry, index) => (
+                      <article key={`${entry.createdAt || "entry"}-${index}`} className="rounded-xl border border-[#e4edf2] bg-[#f9fbfc] p-4 shadow-sm">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <p className="text-lg font-bold text-[#183d50]">{entry.amount != null ? formatCurrency(entry.amount) : "—"}</p>
+                          <time className="text-xs text-[#66808e]">{entry.createdAt ? formatDate(entry.createdAt) : "—"}</time>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap text-sm text-[#5c7481]">{entry.description || "—"}</p>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="rounded-lg bg-[#f4f8fb] px-4 py-8 text-center text-sm text-[#66808e]">No account entries for this policy.</p>}
+              </section>
             </>
           )}
         </section>
