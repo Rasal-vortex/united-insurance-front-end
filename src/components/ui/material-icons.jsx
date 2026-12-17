@@ -183,7 +183,7 @@ const materialSymbolMap = {
   domain: Domain,
   edit: Edit,
   error: ErrorOutlined,
-  expand_more: ExpandMoreExpandMore,
+  expand_more: ExpandMore,
   fact_check: FactCheck,
   favorite: Favorite,
   file_download: FileDownload,
