@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { policyService } from "@/services/policy-service";
 import { insurerService } from "@/services/insurer-service";
 import { customerService } from "@/services/customer-service";
+import { accountService } from "@/services/account-service";
 import toast from "react-hot-toast";
 import { formatCurrency, formatDate, getDaysLeft } from "@/lib/utils";
 import { CreatePolicyDialog } from "@/components/dialogs/create-policy-dialog";
@@ -17,7 +18,9 @@ const getVehicleCategoryLabel = (value) => {
   const normalizedValue = String(value ?? "").toUpperCase();
   return (
     vehicleCategoryOptions.find((option) => option.value === normalizedValue)
-      ?.label || value || "—"
+      ?.label ||
+    value ||
+    "—"
   );
 };
 
@@ -40,6 +43,14 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const [policyDetail, setPolicyDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [detailRefresh, setDetailRefresh] = useState(0);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentDescription, setPaymentDescription] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const [paymentValidationError, setPaymentValidationError] = useState("");
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [deletingPaymentId, setDeletingPaymentId] = useState(null);
   const [editingPolicy, setEditingPolicy] = useState(null);
   const [editForm, setEditForm] = useState({
     policyNumber: "",
@@ -129,7 +140,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     return () => {
       cancelled = true;
     };
-  }, [policyId]);
+  }, [policyId, detailRefresh]);
 
   useEffect(() => {
     if (!isBranch) return;
@@ -142,6 +153,73 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
       .catch((err) => toast.error(err?.message || "Could not load insurers."))
       .finally(() => setLoadingInsurers(false));
   }, [isBranch]);
+
+  const submitPolicyPayment = async (event) => {
+    event.preventDefault();
+    const amount = Number(paymentAmount);
+    const balanceDue = Number(policyDetail?.accountSummary?.balanceDue ?? 0);
+    const customerId =
+      policyDetail?.customerId ||
+      policyDetail?.customer?.id ||
+      policyDetail?.customerDetails?.id;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setPaymentValidationError("Enter an amount greater than zero.");
+      return;
+    }
+    if (amount > balanceDue) {
+      setPaymentValidationError("Payment cannot exceed the balance due.");
+      return;
+    }
+    if (!customerId || !policyId) {
+      setPaymentError(
+        "Customer or policy details are unavailable. Refresh and try again.",
+      );
+      return;
+    }
+    setPaymentValidationError("");
+    setPaymentError("");
+    setSavingPayment(true);
+    try {
+      const response = await accountService.createTransaction({
+        customerId,
+        policyId,
+        type: "PAYMENT",
+        amount,
+        ...(paymentDescription.trim()
+          ? { description: paymentDescription.trim() }
+          : {}),
+      });
+      if (response?.success === false)
+        throw new Error(response.message || "Could not record payment.");
+      setPaymentOpen(false);
+      setPaymentAmount("");
+      setPaymentDescription("");
+      setDetailRefresh((refresh) => refresh + 1);
+    } catch (err) {
+      const message = err?.message || "Could not record payment.";
+      setPaymentError(message);
+      toast.error(message);
+    } finally {
+      setSavingPayment(false);
+    }
+  };
+
+  const deletePolicyPayment = async (entry) => {
+    if (!entry?.id || entry.type !== "PAYMENT") return;
+    if (!window.confirm("Permanently delete this payment entry?")) return;
+    setDeletingPaymentId(entry.id);
+    try {
+      const response = await accountService.deleteTransaction(entry.id);
+      if (response?.success === false)
+        throw new Error(response.message || "Could not delete payment.");
+      setDetailRefresh((refresh) => refresh + 1);
+      toast.success("Payment deleted.");
+    } catch (err) {
+      toast.error(err?.message || "Could not delete payment.");
+    } finally {
+      setDeletingPaymentId(null);
+    }
+  };
 
   const handleSearchKeyDown = (e) => {
     if (e.key === "Enter") {
@@ -162,20 +240,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const insurerOptions = [
     ...new Set(policies.map((policy) => policy.insurer).filter(Boolean)),
   ];
-  const activePolicyCount = policies.filter(
-    (policy) => policy.status === "ACTIVE",
-  ).length;
-  const visiblePremium = policies.reduce(
-    (sum, policy) => sum + (Number(policy.premium) || 0),
-    0,
-  );
-  const expiringSoonCount = policies.filter((policy) => {
-    const days = getDaysLeft(policy.expiryDate);
-    return (
-      policy.status === "ACTIVE" && days !== null && days > 0 && days <= 30
-    );
-  }).length;
-
   const openPolicy = (policy) => onNavigate(`/branch/policies/${policy.id}`);
 
   const openPolicyEdit = async (policy) => {
@@ -209,11 +273,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     setSavingEdit(true);
     setEditError("");
     try {
-      if (
-        !editForm.policyNumber ||
-        !editForm.premium ||
-        !editForm.expiryDate
-      ) {
+      if (!editForm.policyNumber || !editForm.premium || !editForm.expiryDate) {
         throw new Error("Complete all required policy fields before saving.");
       }
       if (editForm.insurerType === "THIRD_PARTY" && !editForm.insurerId) {
@@ -237,7 +297,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               vehicleNumber: editForm.vehicleNumber.trim(),
               vehicleType: editForm.vehicleType.trim(),
             }
-          : { vehicleNumber: null, vehicleType: null, vehicleDetails: null }),
+          : { vehicleNumber: null }),
         ...(editForm.insurerType !== editingPolicy.insurerType ||
         (editForm.insurerType === "THIRD_PARTY" &&
           editForm.insurerId !== editingPolicy.insurerId)
@@ -389,24 +449,231 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                   ))}
               </dl>
               <section className="mt-8 border-t border-[#e4edf2] pt-6">
-                <h2 className="mb-4 text-lg font-bold text-[#183d50]">Account entries</h2>
-                {Array.isArray(policyDetail?.accountEntries) && policyDetail.accountEntries.length ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold text-[#183d50]">
+                    Account summary
+                  </h2>
+                  {isBranch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentError("");
+                        setPaymentValidationError("");
+                        setPaymentOpen(true);
+                      }}
+                      disabled={
+                        Number(policyDetail?.accountSummary?.balanceDue ?? 0) <=
+                        0
+                      }
+                      className="rounded-lg bg-[#075778] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Record payment
+                    </button>
+                  )}
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {[
+                    ["Balance due", policyDetail?.accountSummary?.balanceDue],
+                    ["Total paid", policyDetail?.accountSummary?.totalPaid],
+                    ["Credits", policyDetail?.accountSummary?.totalCredits],
+                  ].map(([label, amount]) => (
+                    <div
+                      key={label}
+                      className="rounded-xl border border-[#d8e5ec] bg-[#f4f8fb] p-4"
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#66808e]">
+                        {label}
+                      </p>
+                      <p className="mt-2 text-xl font-bold text-[#183d50]">
+                        {amount != null
+                          ? formatCurrency(amount)
+                          : formatCurrency(0)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="mt-8 border-t border-[#e4edf2] pt-6">
+                <h2 className="mb-4 text-lg font-bold text-[#183d50]">
+                  Payment history
+                </h2>
+                {Array.isArray(policyDetail?.accountEntries) &&
+                policyDetail.accountEntries.length ? (
                   <div className="flex flex-col gap-3">
-                    {policyDetail.accountEntries.map((entry, index) => (
-                      <article key={`${entry.createdAt || "entry"}-${index}`} className="rounded-xl border border-[#e4edf2] bg-[#f9fbfc] p-4 shadow-sm">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                          <p className="text-lg font-bold text-[#183d50]">{entry.amount != null ? formatCurrency(entry.amount) : "—"}</p>
-                          <time className="text-xs text-[#66808e]">{entry.createdAt ? formatDate(entry.createdAt) : "—"}</time>
-                        </div>
-                        <p className="mt-2 whitespace-pre-wrap text-sm text-[#5c7481]">{entry.description || "—"}</p>
-                      </article>
-                    ))}
+                    {[...policyDetail.accountEntries]
+                      .sort(
+                        (a, b) =>
+                          new Date(a.createdAt).getTime() -
+                          new Date(b.createdAt).getTime(),
+                      )
+                      .map((entry, index) => (
+                        <article
+                          key={
+                            entry.id || `${entry.createdAt || "entry"}-${index}`
+                          }
+                          className="rounded-xl border border-[#e4edf2] bg-[#f9fbfc] p-4 shadow-sm"
+                        >
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                              <span className="inline-flex rounded-full bg-[#e4f1f7] px-2.5 py-1 text-xs font-bold text-[#064968]">
+                                {entry.type || "Transaction"}
+                              </span>
+                              <p className="mt-2 text-lg font-bold text-[#183d50]">
+                                {entry.amount != null
+                                  ? formatCurrency(entry.amount)
+                                  : "—"}
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
+                              <time className="text-xs text-[#66808e]">
+                                {entry.createdAt
+                                  ? formatDate(entry.createdAt)
+                                  : "—"}
+                              </time>
+                              {isBranch && entry.type === "PAYMENT" && entry.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => deletePolicyPayment(entry)}
+                                  disabled={deletingPaymentId === entry.id}
+                                  className="rounded-md border border-[#f2b8b5] px-2.5 py-1 text-xs font-semibold text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"
+                                >
+                                  {deletingPaymentId === entry.id
+                                    ? "Deleting…"
+                                    : "Delete payment"}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          <p className="mt-2 whitespace-pre-wrap text-sm text-[#5c7481]">
+                            {entry.description || "—"}
+                          </p>
+                        </article>
+                      ))}
                   </div>
-                ) : <p className="rounded-lg bg-[#f4f8fb] px-4 py-8 text-center text-sm text-[#66808e]">No account entries for this policy.</p>}
+                ) : (
+                  <p className="rounded-lg bg-[#f4f8fb] px-4 py-8 text-center text-sm text-[#66808e]">
+                    No payment history for this policy.
+                  </p>
+                )}
               </section>
             </>
           )}
         </section>
+        {paymentOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#183d50]/60 p-4">
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="record-payment-title"
+              className="w-full max-w-md rounded-xl border border-[#e4edf2] bg-white p-5 shadow-2xl sm:p-6"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2
+                  id="record-payment-title"
+                  className="text-lg font-bold text-[#183d50]"
+                >
+                  Record payment
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setPaymentOpen(false)}
+                  disabled={savingPayment}
+                  className="rounded px-2 py-1 text-sm text-[#5c7481] hover:bg-[#f4f8fb]"
+                >
+                  Close
+                </button>
+              </div>
+              <p className="mb-4 text-sm text-[#5c7481]">
+                Balance due:{" "}
+                {formatCurrency(policyDetail?.accountSummary?.balanceDue ?? 0)}
+              </p>
+              {paymentError && (
+                <p
+                  role="alert"
+                  className="mb-3 rounded-lg bg-[#fff4f2] p-3 text-sm text-[#93000a]"
+                >
+                  {paymentError}
+                </p>
+              )}
+              <form
+                onSubmit={submitPolicyPayment}
+                className="flex flex-col gap-4"
+              >
+                <label className="text-sm font-semibold text-[#183d50]">
+                  Amount received
+                  <input
+                    type="number"
+                    min="0.01"
+                    max={policyDetail?.accountSummary?.balanceDue ?? 0}
+                    step="0.01"
+                    required
+                    value={paymentAmount}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setPaymentAmount(value);
+                      const numericAmount = Number(value);
+                      const balanceDue = Number(
+                        policyDetail?.accountSummary?.balanceDue ?? 0,
+                      );
+                      if (value && numericAmount > balanceDue) {
+                        setPaymentValidationError(
+                          "Payment cannot exceed the balance due.",
+                        );
+                      } else if (value && numericAmount > 0) {
+                        setPaymentValidationError("");
+                      }
+                    }}
+                    aria-invalid={Boolean(paymentValidationError)}
+                    aria-describedby={
+                      paymentValidationError
+                        ? "payment-amount-error"
+                        : undefined
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#d8e5ec] px-3 py-2 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-[#075778]"
+                  />
+                  {paymentValidationError && (
+                    <span
+                      id="payment-amount-error"
+                      className="mt-1 block text-xs font-normal text-[#ba1a1a]"
+                    >
+                      {paymentValidationError}
+                    </span>
+                  )}
+                </label>
+                <label className="text-sm font-semibold text-[#183d50]">
+                  Description{" "}
+                  <span className="font-normal text-[#66808e]">(optional)</span>
+                  <textarea
+                    value={paymentDescription}
+                    onChange={(event) =>
+                      setPaymentDescription(event.target.value)
+                    }
+                    rows="3"
+                    className="mt-1 w-full rounded-lg border border-[#d8e5ec] px-3 py-2 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-[#075778]"
+                  />
+                </label>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentOpen(false)}
+                    disabled={savingPayment}
+                    className="rounded-lg border border-[#d8e5ec] px-4 py-2 text-sm font-semibold text-[#183d50] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPayment}
+                    className="rounded-lg bg-[#075778] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    {savingPayment ? "Saving…" : "Submit payment"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
       </div>
     );
   }
@@ -415,17 +682,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-1 text-[#5c7481] text-[11px] uppercase tracking-wider font-semibold">
-            <span
-              className="hover:text-[#183d50] cursor-pointer"
-              onClick={() => onNavigate("/branch/policies")}
-            >
-              Home
-            </span>
-            <MaterialSymbol className="text-[13px]">
-              chevron_right</MaterialSymbol>
-            <span className="text-[#183d50] font-bold">Policies</span>
-          </div>
           <div className="flex items-center gap-2 mt-1">
             <h1 className="text-2xl font-bold text-[#183d50] tracking-tight">
               Policies
@@ -447,172 +703,21 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               className="flex items-center gap-1.5 px-3.5 py-2 bg-[#075778] hover:opacity-95 text-[#ffffff] text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer"
             >
               <MaterialSymbol className="text-[18px]">
-                add_circle</MaterialSymbol>
+                add_circle
+              </MaterialSymbol>
               <span>Create Policy</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Active Policies
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-[#f4f8fb] flex items-center justify-center text-[#183d50]">
-              <MaterialSymbol className="text-[18px]">
-                verified</MaterialSymbol>
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline">
-            <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
-              {activePolicyCount}
-            </span>
-          </div>
-          <div className="mt-2 text-[#5c7481] text-[11px]">
-            Currently active insurance policies
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Total Premium
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-[#f4f8fb] flex items-center justify-center text-[#183d50]">
-              <MaterialSymbol className="text-[18px]">
-                currency_rupee</MaterialSymbol>
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline">
-            <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
-              {formatCurrency(visiblePremium)}
-            </span>
-          </div>
-          <div className="mt-2 text-[#5c7481] text-[11px]">
-            Total premium in filtered results
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl shadow-xs border border-[#e4edf2] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#5c7481] uppercase tracking-wider font-bold">
-              Expiring Soon
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-[#ffdad6] flex items-center justify-center text-[#93000a]">
-              <MaterialSymbol className="text-[18px]">
-                calendar_clock</MaterialSymbol>
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline">
-            <span className="text-3xl text-[#183d50] font-bold tracking-tight tabular-nums">
-              {expiringSoonCount}
-            </span>
-          </div>
-          <div className="mt-2 text-[#5c7481] text-[11px]">
-            Policies expiring within the next 30 days
-          </div>
-        </div>
-      </div>
-
       <div className="bg-white rounded-xl shadow-xs border border-[#e4edf2] flex flex-col overflow-hidden">
         <div className="p-4 flex flex-col gap-4 border-b border-[#e4edf2]">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-center gap-1 bg-[#f4f8fb] p-1 rounded-lg self-start">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("ALL");
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  activeTab === "ALL"
-                    ? "bg-white text-[#183d50] shadow-xs"
-                    : "text-[#5c7481] hover:text-[#183d50]"
-                }`}
-              >
-                All Policies{" "}
-                <span className="ml-1 text-[#66808e] text-[11px] font-normal">
-                  ({activeTab === "ALL" ? total : policies.length})
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("ACTIVE");
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  activeTab === "ACTIVE"
-                    ? "bg-white text-[#183d50] shadow-xs"
-                    : "text-[#5c7481] hover:text-[#183d50]"
-                }`}
-              >
-                ACTIVE{" "}
-                <span className="ml-1 text-[#075778] text-[11px] font-medium">
-                  {activeTab === "ACTIVE"
-                    ? total
-                    : policies.filter((p) => p.status === "ACTIVE").length}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("EXPIRED");
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  activeTab === "EXPIRED"
-                    ? "bg-white text-[#183d50] shadow-xs"
-                    : "text-[#5c7481] hover:text-[#183d50]"
-                }`}
-              >
-                EXPIRED{" "}
-                <span className="ml-1 text-[#66808e] text-[11px] font-medium">
-                  {activeTab === "EXPIRED"
-                    ? total
-                    : policies.filter((p) => p.status === "EXPIRED").length}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("CANCELLED");
-                  setPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  activeTab === "CANCELLED"
-                    ? "bg-white text-[#183d50] shadow-xs"
-                    : "text-[#5c7481] hover:text-[#183d50]"
-                }`}
-              >
-                CANCELLED{" "}
-                <span className="ml-1 text-[#ba1a1a] text-[11px] font-medium">
-                  {activeTab === "CANCELLED"
-                    ? total
-                    : policies.filter((p) => p.status === "CANCELLED").length}
-                </span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 text-[#5c7481] text-xs font-medium">
-              <button
-                type="button"
-                onClick={fetchPolicies}
-                className="flex items-center gap-1 px-2.5 py-1.5 bg-[#f4f8fb] hover:bg-[#e4f1f7] rounded-lg text-[#183d50] transition-colors"
-              >
-                <MaterialSymbol className="text-[16px]">
-                  refresh</MaterialSymbol>
-                <span>Refresh</span>
-              </button>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
             <div className="md:col-span-5 relative flex items-center">
               <MaterialSymbol className="absolute left-3 text-[#66808e] text-lg">
-                search</MaterialSymbol>
+                search
+              </MaterialSymbol>
               <input
                 type="text"
                 value={searchTerm}
@@ -621,12 +726,27 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 placeholder="Search policy number, customer or insurer..."
                 className="h-10 w-full pl-9 pr-9 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#075778] border border-[#d8e5ec] transition-all"
               />
-              {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear policy search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setPage(1);
+                  }}
+                  aria-label="Clear policy search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"
+                >
+                  <MaterialSymbol aria-hidden="true" className="text-base">
+                    close
+                  </MaterialSymbol>
+                </button>
+              )}
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
               <MaterialSymbol className="absolute left-3 text-[#5c7481] text-lg">
-                corporate_fare</MaterialSymbol>
+                corporate_fare
+              </MaterialSymbol>
               <select
                 value={selectedInsurer}
                 onChange={(e) => {
@@ -643,22 +763,31 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 ))}
               </select>
               <MaterialSymbol className="absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
-                expand_more</MaterialSymbol>
+                expand_more
+              </MaterialSymbol>
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
               <MaterialSymbol className="absolute left-3 text-[#5c7481] text-lg">
-                calendar_today</MaterialSymbol>
-              <input
-                type="text"
-                readOnly
-                value=""
-                placeholder="Select date range"
-                aria-label="Select date range"
-                className="h-10 w-full pl-9 pr-8 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] placeholder:text-[#66808e] border border-[#d8e5ec] cursor-pointer focus:outline-none"
-              />
+                filter_alt
+              </MaterialSymbol>
+              <select
+                value={activeTab}
+                onChange={(event) => {
+                  setActiveTab(event.target.value);
+                  setPage(1);
+                }}
+                aria-label="Filter policies by status"
+                className="h-10 w-full pl-9 pr-8 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] focus:outline-none focus:bg-white border border-[#d8e5ec] appearance-none cursor-pointer"
+              >
+                <option value="ALL">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
               <MaterialSymbol className="absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
-                date_range</MaterialSymbol>
+                expand_more
+              </MaterialSymbol>
             </div>
 
             <div className="md:col-span-1 flex justify-end">
@@ -666,10 +795,12 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 type="button"
                 onClick={clearFilters}
                 title="Clear all filters"
+                aria-label="Clear all filters"
                 className="h-10 w-full flex items-center justify-center bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#5c7481] hover:text-[#183d50] rounded-lg border border-[#d8e5ec] transition-colors"
               >
                 <MaterialSymbol className="text-[18px]">
-                  tune</MaterialSymbol>
+                  filter_alt_off
+                </MaterialSymbol>
               </button>
             </div>
           </div>
@@ -690,7 +821,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
               <tr className="bg-[#f4f8fb]/70 text-[#5c7481] text-[11px] font-bold uppercase tracking-wider h-10 select-none border-b border-[#e4edf2]">
                 <th className="px-3 py-2">Policy Number</th>
                 <th className="px-3 py-2">Customer</th>
-                <th className="px-3 py-2 text-right">Premium / amount</th>
+                <th className="px-3 py-2 ">Premium</th>
                 <th className="px-3 py-2">Expiry Date</th>
                 <th className="px-3 py-2">Status</th>
                 <th className="pr-4 pl-3 py-2 text-right">Actions</th>
@@ -701,7 +832,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-[#66808e]">
                     <MaterialSymbol className="text-3xl animate-spin text-[#075778]">
-                      refresh</MaterialSymbol>
+                      refresh
+                    </MaterialSymbol>
                     <p className="mt-2 text-xs">
                       Loading underwritten policy ledger...
                     </p>
@@ -711,7 +843,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-[#66808e]">
                     <MaterialSymbol className="text-4xl text-[#66808e]">
-                      search_off</MaterialSymbol>
+                      search_off
+                    </MaterialSymbol>
                     <p className="mt-2 text-sm font-semibold text-[#183d50]">
                       No policy records found
                     </p>
@@ -739,7 +872,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                         >
                           <span>{p.policyNumber}</span>
                           <MaterialSymbol className="text-[14px] text-[#66808e] opacity-0 group-hover:opacity-100 transition-opacity">
-                            open_in_new</MaterialSymbol>
+                            open_in_new
+                          </MaterialSymbol>
                         </button>
                       </td>
                       <td className="px-3 py-3">
@@ -756,11 +890,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-right font-mono font-bold text-[#183d50] tabular-nums">
+                      <td className="px-3 py-3  font-mono font-bold text-[#183d50] tabular-nums">
                         {formatCurrency(p.premium)}{" "}
-                        <span className="text-[10px] text-[#66808e] font-normal">
-                          / yr
-                        </span>
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-1.5 text-[#183d50]">
@@ -788,7 +919,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                             className="p-1.5 rounded-md hover:bg-[#f4f8fb] text-[#5c7481] transition-colors"
                           >
                             <MaterialSymbol className="text-[18px]">
-                              more_vert</MaterialSymbol>
+                              more_vert
+                            </MaterialSymbol>
                           </button>
                           {openDropdownId === p.id && (
                             <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-[#e4edf2] z-30 py-1 text-left text-xs font-medium text-[#183d50] animate-in fade-in duration-100">
@@ -801,7 +933,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                 className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f4f8fb] transition-colors"
                               >
                                 <MaterialSymbol className="text-[16px] text-[#5c7481]">
-                                  visibility</MaterialSymbol>
+                                  visibility
+                                </MaterialSymbol>
                                 <span>View Policy Details</span>
                               </button>
                               {isBranch && (
@@ -814,7 +947,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                   className="w-full flex items-center gap-2 px-3 py-2 hover:bg-[#f4f8fb] transition-colors"
                                 >
                                   <MaterialSymbol className="text-[16px] text-[#5c7481]">
-                                    edit</MaterialSymbol>
+                                    edit
+                                  </MaterialSymbol>
                                   <span>Edit Policy</span>
                                 </button>
                               )}
@@ -849,81 +983,85 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
             </span>
           </div>
 
-          {totalPages > 1 && <div className="flex items-center gap-1 select-none">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] text-[#5c7481] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e4f1f7] transition-colors"
-            >
-              <MaterialSymbol className="text-[18px]">
-                chevron_left</MaterialSymbol>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage(1)}
-              className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
-                page === 1
-                  ? "bg-[#075778] text-[#ffffff] shadow-xs"
-                  : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
-              }`}
-            >
-              1
-            </button>
-            {totalPages > 1 && (
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1 select-none">
               <button
                 type="button"
-                onClick={() => setPage(2)}
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] text-[#5c7481] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e4f1f7] transition-colors"
+              >
+                <MaterialSymbol className="text-[18px]">
+                  chevron_left
+                </MaterialSymbol>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage(1)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
-                  page === 2
+                  page === 1
                     ? "bg-[#075778] text-[#ffffff] shadow-xs"
                     : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
                 }`}
               >
-                2
+                1
               </button>
-            )}
-            {totalPages > 2 && (
+              {totalPages > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPage(2)}
+                  className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                    page === 2
+                      ? "bg-[#075778] text-[#ffffff] shadow-xs"
+                      : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
+                  }`}
+                >
+                  2
+                </button>
+              )}
+              {totalPages > 2 && (
+                <button
+                  type="button"
+                  onClick={() => setPage(3)}
+                  className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                    page === 3
+                      ? "bg-[#075778] text-[#ffffff] shadow-xs"
+                      : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
+                  }`}
+                >
+                  3
+                </button>
+              )}
+              {totalPages > 4 && (
+                <span className="w-8 h-8 flex items-center justify-center text-xs text-[#66808e]">
+                  ...
+                </span>
+              )}
+              {totalPages > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setPage(totalPages)}
+                  className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                    page === totalPages
+                      ? "bg-[#075778] text-[#ffffff] shadow-xs"
+                      : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
+                  }`}
+                >
+                  {totalPages}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setPage(3)}
-                className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
-                  page === 3
-                    ? "bg-[#075778] text-[#ffffff] shadow-xs"
-                    : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
-                }`}
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#183d50] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                3
+                <MaterialSymbol className="text-[18px]">
+                  chevron_right
+                </MaterialSymbol>
               </button>
-            )}
-            {totalPages > 4 && (
-              <span className="w-8 h-8 flex items-center justify-center text-xs text-[#66808e]">
-                ...
-              </span>
-            )}
-            {totalPages > 3 && (
-              <button
-                type="button"
-                onClick={() => setPage(totalPages)}
-                className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
-                  page === totalPages
-                    ? "bg-[#075778] text-[#ffffff] shadow-xs"
-                    : "bg-[#f4f8fb] text-[#183d50] hover:bg-[#e4f1f7]"
-                }`}
-              >
-                {totalPages}
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#f4f8fb] hover:bg-[#e4f1f7] text-[#183d50] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              <MaterialSymbol className="text-[18px]">
-                chevron_right</MaterialSymbol>
-            </button>
-          </div>}
+            </div>
+          )}
         </div>
 
         {error && (
@@ -1153,7 +1291,18 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         <CreatePolicyDialog
           isOpen={createModalOpen}
           onClose={() => setCreateModalOpen(false)}
-          onCreated={fetchPolicies}
+          onCreated={(response) => {
+            const created =
+              response?.data?.policy ??
+              response?.data ??
+              response?.policy ??
+              response;
+            if (created?.id) {
+              onNavigate(`/branch/policies/${encodeURIComponent(created.id)}`);
+            } else {
+              fetchPolicies();
+            }
+          }}
         />
       )}
     </div>

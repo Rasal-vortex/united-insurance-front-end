@@ -152,13 +152,6 @@ export const ClaimsPage = ({ onNavigate, user }) => {
     <div className="px-4 lg:px-8 py-6 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1 text-[#5c7481] text-xs font-semibold">
-            <span className="hover:text-[#183d50] cursor-pointer" onClick={() => onNavigate("/branch/dashboard")}>
-              Home
-            </span>
-            <MaterialSymbol className="text-xs">chevron_right</MaterialSymbol>
-            <span className="text-[#183d50] font-bold">Claims</span>
-          </div>
           <h1 className="text-3xl font-bold text-[#183d50] tracking-tight">Claims</h1>
           <p className="text-sm text-[#5c7481] max-w-2xl">
             Review claim details and keep claim statuses up to date.

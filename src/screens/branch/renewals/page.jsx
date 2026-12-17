@@ -52,11 +52,6 @@ export const RenewalsPage = ({ onNavigate }) => {
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[#5c7481] text-[11px] uppercase tracking-wider font-semibold">
-            <button type="button" className="hover:text-[#183d50]" onClick={() => onNavigate("/branch/dashboard")}>Home</button>
-            <MaterialSymbol className="text-[13px]">chevron_right</MaterialSymbol>
-            <span className="text-[#183d50] font-bold">Renewals</span>
-          </div>
           <div className="flex items-center gap-2 mt-1">
             <h1 className="text-2xl font-bold text-[#183d50] tracking-tight">Renewals</h1>
             <span className="bg-[#e4f1f7] text-[#164156] text-xs px-2.5 py-0.5 rounded-full font-bold">{total} Records</span>

@@ -153,13 +153,6 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
       <header className="flex items-end justify-between">
         <div>
-          <button
-            type="button"
-            onClick={() => onNavigate("/branch/policies")}
-            className="text-xs"
-          >
-            Home › Customers
-          </button>
           <h1 className="mt-1 text-2xl font-bold">Customers</h1>
           <p className="text-xs text-[#5c7481]">
             Manage customer contact information and records.

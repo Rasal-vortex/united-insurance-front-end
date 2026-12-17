@@ -40,6 +40,7 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     insurerType: "UNITED",
     insurerId: "",
     premium: "",
+    initialPayment: "",
     expiryDate: getOneYearFromToday(),
     status: "ACTIVE",
     insuranceClass: "FIRST_CLASS",
@@ -164,12 +165,19 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     }
     if (
       formData.insuranceClass === "FIRST_CLASS" &&
-      (!formData.vehicleNumber.trim() || !formData.vehicleType.trim())
-    ) {
-      if (!formData.vehicleNumber.trim())
-        errors.vehicleNumber = "This field is required.";
-      if (!formData.vehicleType.trim())
-        errors.vehicleType = "This field is required.";
+      !formData.vehicleNumber.trim()
+    )
+      errors.vehicleNumber = "This field is required.";
+    if (!formData.vehicleType.trim())
+      errors.vehicleType = "This field is required.";
+    if (formData.initialPayment !== "") {
+      const initialPayment = Number(formData.initialPayment);
+      if (!Number.isFinite(initialPayment) || initialPayment < 0) {
+        errors.initialPayment = "Amount received cannot be negative.";
+      } else if (initialPayment > Number(formData.premium)) {
+        errors.initialPayment =
+          "Amount received cannot exceed the policy premium.";
+      }
     }
     if (Object.keys(errors).length) {
       setValidationErrors(errors);
@@ -178,23 +186,23 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     setValidationErrors({});
     try {
       setSubmitting(true);
-      const { vehicleNumber, vehicleType, insurerId, ...base } = formData;
+      const { vehicleNumber, vehicleType, insurerId, initialPayment, ...base } =
+        formData;
       const payload = {
         ...base,
         ...(formData.insurerType === "THIRD_PARTY" ? { insurerId } : {}),
         premium: Number(formData.premium),
+        ...(initialPayment !== ""
+          ? { initialPayment: Number(initialPayment) }
+          : {}),
         expiryDate: new Date(formData.expiryDate).toISOString(),
+        vehicleType: vehicleType.trim(),
         ...(formData.insuranceClass === "FIRST_CLASS"
-          ? {
-              vehicleNumber: vehicleNumber.trim(),
-              vehicleType: vehicleType.trim(),
-            }
+          ? { vehicleNumber: vehicleNumber.trim() }
           : {}),
       };
-      await policyService.createPolicy({
-        ...payload,
-      });
-      onCreated();
+      const createdPolicy = await policyService.createPolicy(payload);
+      onCreated(createdPolicy);
       onClose();
     } catch (err) {
       toast.error(err.message || "Failed to create policy.");
@@ -457,7 +465,8 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
                   </div>
                   {!loadingInsurers && insurers.length === 0 && (
                     <span className="text-[11px] text-[#ba1a1a]">
-                      Add an active insurer first using &ldquo;+ Add Insurer&rdquo;.
+                      Add an active insurer first using &ldquo;+ Add
+                      Insurer&rdquo;.
                     </span>
                   )}
                   {validationMessage("insurerId")}
@@ -476,7 +485,6 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
                       ...formData,
                       insuranceClass: event.target.value,
                       vehicleNumber: "",
-                      vehicleType: "",
                     })
                   }
                   required
@@ -508,19 +516,63 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
                 </label>
                 <input
                   type="number"
+                  min="0"
                   step="0.01"
                   value={formData.premium}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      premium:
-                        e.target.value === "" ? "" : Number(e.target.value),
-                    })
-                  }
+                  onChange={(e) => {
+                    const premium =
+                      e.target.value === "" ? "" : Number(e.target.value);
+                    setFormData({ ...formData, premium });
+                    if (formData.initialPayment !== "") {
+                      setValidationErrors((current) => ({
+                        ...current,
+                        initialPayment:
+                          Number(formData.initialPayment) > Number(premium)
+                            ? "Amount received cannot exceed the policy premium."
+                            : "",
+                      }));
+                    }
+                  }}
                   placeholder="Enter premium"
                   required
                   className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm font-mono text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
                 />
+              </div>
+
+              <div className="flex flex-col gap-1 sm:col-span-2">
+                <label
+                  htmlFor="policy-initial-payment"
+                  className="text-xs font-semibold text-[#183d50]"
+                >
+                  Amount received
+                </label>
+                <input
+                  id="policy-initial-payment"
+                  type="number"
+                  min="0"
+                  max={formData.premium === "" ? undefined : formData.premium}
+                  step="0.01"
+                  value={formData.initialPayment}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const amount = Number(value);
+                    const error =
+                      value !== "" && amount < 0
+                        ? "Amount received cannot be negative."
+                        : value !== "" && amount > Number(formData.premium)
+                          ? "Amount received cannot exceed the policy premium."
+                          : "";
+                    setFormData({ ...formData, initialPayment: value });
+                    setValidationErrors((current) => ({
+                      ...current,
+                      initialPayment: error,
+                    }));
+                  }}
+                  aria-invalid={Boolean(validationErrors.initialPayment)}
+                  aria-describedby="policy-initial-payment-help"
+                  className="h-10 rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 text-sm font-mono text-[#183d50] focus:border-[#075778] focus:bg-white focus:outline-none"
+                />
+                {validationMessage("initialPayment")}
               </div>
 
               {/* Status */}

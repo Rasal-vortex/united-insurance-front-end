@@ -178,11 +178,6 @@ export const StaffPage = ({ onNavigate, user }) => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#5c7481]">
-            <button type="button" onClick={() => onNavigate("/branch/policies")} className="hover:text-[#183d50]">Home</button>
-            <MaterialSymbol aria-hidden="true" className="text-[13px]">chevron_right</MaterialSymbol>
-            <span className="font-bold text-[#183d50]">Staff</span>
-          </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#183d50]">Staff</h1>
           <p className="mt-1 text-xs text-[#5c7481]">Manage staff members in your branch.</p>
         </div>

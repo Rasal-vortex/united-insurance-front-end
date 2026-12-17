@@ -13,13 +13,6 @@ export const SettingsPage = ({ onNavigate }) => {
   return (
     <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1200px] mx-auto">
       <div>
-        <div className="flex items-center gap-1 text-[#5c7481] text-[11px] uppercase tracking-wider font-semibold">
-          <span className="hover:text-[#183d50] cursor-pointer" onClick={() => onNavigate("/branch/policies")}>
-            Home
-          </span>
-          <MaterialSymbol className="text-[13px]">chevron_right</MaterialSymbol>
-          <span className="text-[#183d50] font-bold">Settings</span>
-        </div>
         <h1 className="text-2xl font-bold text-[#183d50] tracking-tight mt-1">System & Branch Preferences</h1>
         <p className="text-xs text-[#5c7481]">Configure synchronization intervals, underwriting security thresholds, and dispatch alerts.</p>
       </div>
