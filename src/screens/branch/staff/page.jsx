@@ -175,7 +175,7 @@ export const StaffPage = ({ onNavigate, user }) => {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-5 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-1 py-1 lg:px-3 lg:py-3">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#183d50]">Staff</h1>
@@ -220,14 +220,14 @@ export const StaffPage = ({ onNavigate, user }) => {
                 <tr><td colSpan={5} className="py-10 text-center text-[#66808e]">Loading staff...</td></tr>
               ) : filteredStaff.length ? filteredStaff.map((member, index) => (
                 <tr key={member.id} className="h-14 hover:bg-[#f4f8fb]/50">
-                  <td className="px-5 py-3 font-semibold">{member.name ?? "—"}</td>
-                  <td className="px-5 py-3">{member.designation ?? "—"}</td>
-                  <td className="px-5 py-3">
+                  <td className="px-5 py-1 font-semibold">{member.name ?? "—"}</td>
+                  <td className="px-5 py-1">{member.designation ?? "—"}</td>
+                  <td className="px-5 py-1">
                     <span>{member.branchName ?? MOCK_BRANCH_NAMES[index % MOCK_BRANCH_NAMES.length]}</span>
                     {!member.branchName && <span className="ml-2 rounded bg-[#f4f8fb] px-1.5 py-0.5 text-[10px] font-semibold text-[#5c7481]">Sample</span>}
                   </td>
-                  <td className="px-5 py-3"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${member.status === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : "bg-[#f1f3f4] text-[#5c7481]"}`}><span className={`h-1.5 w-1.5 rounded-full ${member.status === "ACTIVE" ? "bg-[#075778]" : "bg-[#66808e]"}`} />{member.status ?? "—"}</span></td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-1"><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${member.status === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : "bg-[#f1f3f4] text-[#5c7481]"}`}><span className={`h-1.5 w-1.5 rounded-full ${member.status === "ACTIVE" ? "bg-[#075778]" : "bg-[#66808e]"}`} />{member.status ?? "—"}</span></td>
+                  <td className="px-5 py-1 text-right">
                     <div className="relative inline-flex items-center gap-1">
                       <button type="button" onClick={() => openStaffDetails(member)} className="inline-flex items-center gap-1 rounded-md border border-[#d8e5ec] px-2.5 py-1.5 font-semibold text-[#183d50] hover:bg-[#f4f8fb]">
                         <MaterialSymbol aria-hidden="true" className="text-sm">visibility</MaterialSymbol><span className="sr-only">View</span>

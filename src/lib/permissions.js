@@ -10,6 +10,8 @@ export const PERMISSIONS = {
 const ADMIN_ONLY_PATHS = new Set([
   "/admin/branches",
   "/branches",
+  "/admin/biju-works",
+  "/biju-works",
 ]);
 const BRANCH_ONLY_PATHS = new Set(["/branch/finance", "/finance"]);
 const ADMIN_LOGIN_PATHS = new Set(["/auth/admin-login", "/(auth)/admin-login"]);

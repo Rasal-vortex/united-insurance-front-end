@@ -5,6 +5,9 @@ import { policyService } from "@/services/policy-service";
 import { insurerService } from "@/services/insurer-service";
 import { CreateCustomerDialog } from "@/components/dialogs/create-customer-dialog";
 import toast from "react-hot-toast";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+
+const CUSTOMER_PAGE_SIZE = 20;
 
 const vehicleTypeOptions = [
   { value: "TWO_WHEELER", label: "Two-wheeler" },
@@ -25,11 +28,20 @@ const getOneYearFromToday = () => {
 
 export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
   const [customers, setCustomers] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [customerSearch, setCustomerSearch] = useState("");
+  const debouncedCustomerSearch = useDebouncedValue(customerSearch);
+  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
+  const [customerPage, setCustomerPage] = useState(1);
+  const [customerTotalPages, setCustomerTotalPages] = useState(1);
+  const [loadingMoreCustomers, setLoadingMoreCustomers] = useState(false);
   const [insurers, setInsurers] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
   const [loadingInsurers, setLoadingInsurers] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [initialPaymentNativeInvalid, setInitialPaymentNativeInvalid] =
+    useState(false);
   const [createCustomerOpen, setCreateCustomerOpen] = useState(false);
   const [createInsurerOpen, setCreateInsurerOpen] = useState(false);
   const [newInsurerName, setNewInsurerName] = useState("");
@@ -42,7 +54,6 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     premium: "",
     initialPayment: "",
     expiryDate: getOneYearFromToday(),
-    status: "ACTIVE",
     insuranceClass: "FIRST_CLASS",
     vehicleNumber: "",
     vehicleType: "",
@@ -72,41 +83,47 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     }
   };
 
-  const loadCustomers = async (preferredCustomerId = "") => {
-    setLoadingCustomers(true);
-    try {
-      const res = await customerService.getCustomers({ limit: 100 });
-      const customerRows = Array.isArray(res?.data) ? res.data : [];
-      setCustomers(customerRows);
-      const preferredCustomer = customerRows.find(
-        (customer) => String(customer.id) === String(preferredCustomerId),
-      );
-      if (preferredCustomer) {
-        setFormData((prev) => ({ ...prev, customerId: preferredCustomer.id }));
-      } else if (customerRows.length > 0) {
-        setFormData((prev) => ({
-          ...prev,
-          customerId: prev.customerId || customerRows[0].id,
-        }));
-      }
-    } catch (err) {
-      toast.error(err?.message || "Could not load customers.");
-    } finally {
-      setLoadingCustomers(false);
-    }
-  };
-
   useEffect(() => {
     if (isOpen) {
       setFormData((current) => ({
         ...current,
         expiryDate: getOneYearFromToday(),
       }));
-      loadCustomers();
-
       loadInsurers();
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    setLoadingCustomers(true);
+    setCustomerPage(1);
+    customerService
+      .getCustomers({
+        page: 1,
+        limit: CUSTOMER_PAGE_SIZE,
+        search: debouncedCustomerSearch,
+        sortBy: "name",
+        sortOrder: "asc",
+      })
+      .then((response) => {
+        if (cancelled) return;
+        setCustomers(Array.isArray(response?.data) ? response.data : []);
+        setCustomerTotalPages(Number(response?.meta?.totalPages ?? 1));
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setCustomers([]);
+          toast.error(err?.message || "Could not load customers.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingCustomers(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, debouncedCustomerSearch]);
 
   if (!isOpen) return null;
 
@@ -120,6 +137,31 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
         {validationErrors[field]}
       </span>
     );
+
+  const loadMoreCustomers = async () => {
+    if (loadingMoreCustomers || customerPage >= customerTotalPages) return;
+    const nextPage = customerPage + 1;
+    setLoadingMoreCustomers(true);
+    try {
+      const response = await customerService.getCustomers({
+        page: nextPage,
+        limit: CUSTOMER_PAGE_SIZE,
+        search: debouncedCustomerSearch,
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+      setCustomers((current) => [
+        ...current,
+        ...(Array.isArray(response?.data) ? response.data : []),
+      ]);
+      setCustomerPage(nextPage);
+      setCustomerTotalPages(Number(response?.meta?.totalPages ?? nextPage));
+    } catch (err) {
+      toast.error(err?.message || "Could not load more customers.");
+    } finally {
+      setLoadingMoreCustomers(false);
+    }
+  };
 
   const handleCreateInsurer = async (event) => {
     event.preventDefault();
@@ -170,7 +212,9 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
       errors.vehicleNumber = "This field is required.";
     if (!formData.vehicleType.trim())
       errors.vehicleType = "This field is required.";
-    if (formData.initialPayment !== "") {
+    if (formData.initialPayment === "") {
+      errors.initialPayment = "This field is required.";
+    } else {
       const initialPayment = Number(formData.initialPayment);
       if (!Number.isFinite(initialPayment) || initialPayment < 0) {
         errors.initialPayment = "Amount received cannot be negative.";
@@ -223,14 +267,20 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
             createdCustomer?.customer ??
             createdCustomer;
           const createdId = customer?.id;
-          await loadCustomers(createdId || "");
           if (createdId) {
             setCustomers((current) =>
               current.some((row) => String(row.id) === String(createdId))
                 ? current
-                : [...current, customer],
+                : [customer, ...current],
             );
+            setSelectedCustomer(customer);
             setFormData((prev) => ({ ...prev, customerId: createdId }));
+            setCustomerSearch("");
+            setCustomerPickerOpen(false);
+            setValidationErrors((current) => ({
+              ...current,
+              customerId: "",
+            }));
           }
         }}
       />
@@ -332,32 +382,106 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setCreateCustomerOpen(true)}
+                    onClick={() => {
+                      setCustomerPickerOpen(false);
+                      setCreateCustomerOpen(true);
+                    }}
                     className="rounded-lg border border-[#075778] px-3 py-1.5 text-xs font-semibold text-[#075778] hover:bg-[#e4f1f7]"
                   >
                     + Add Customer
                   </button>
                 </div>
-                <select
+                <div className="relative">
+                  <input
                   id="policy-customer"
-                  value={formData.customerId}
-                  onChange={update("customerId")}
-                  required
-                  disabled={loadingCustomers}
-                  className="h-10 px-3 bg-[#f4f8fb] border border-[#d8e5ec] rounded-lg text-sm text-[#183d50] focus:outline-none focus:border-[#075778] focus:bg-white"
-                >
-                  <option value="">
-                    {customers.length
-                      ? "Select Insured Customer"
-                      : "No customers available"}
-                  </option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                      {c.phone ? ` — ${c.phone}` : ""}
-                    </option>
-                  ))}
-                </select>
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={customerPickerOpen}
+                    aria-controls="policy-customer-options"
+                    value={
+                      customerPickerOpen
+                        ? customerSearch
+                        : selectedCustomer
+                          ? `${selectedCustomer.name}${selectedCustomer.phone ? ` — ${selectedCustomer.phone}` : ""}`
+                          : customerSearch
+                    }
+                    onFocus={() => setCustomerPickerOpen(true)}
+                    onBlur={() => setCustomerPickerOpen(false)}
+                    onChange={(event) => {
+                      setCustomerSearch(event.target.value);
+                      setSelectedCustomer(null);
+                      setFormData((current) => ({ ...current, customerId: "" }));
+                      setValidationErrors((current) => ({
+                        ...current,
+                        customerId: "",
+                      }));
+                      setCustomerPickerOpen(true);
+                    }}
+                    placeholder="Search customers by name or phone"
+                    className="h-10 w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 text-sm text-[#183d50] focus:border-[#075778] focus:bg-white focus:outline-none"
+                  />
+                  {customerPickerOpen && (
+                    <div
+                      id="policy-customer-options"
+                      role="listbox"
+                      aria-label="Matching customers"
+                      className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[#d8e5ec] bg-white py-1 shadow-lg"
+                    >
+                      {loadingCustomers ? (
+                        <p className="px-3 py-2 text-xs text-[#66808e]">
+                          Searching customers…
+                        </p>
+                      ) : customers.length ? (
+                        customers.map((customer) => (
+                          <button
+                            key={customer.id}
+                            type="button"
+                            role="option"
+                            aria-selected={formData.customerId === customer.id}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => {
+                              setSelectedCustomer(customer);
+                              setFormData((current) => ({
+                                ...current,
+                                customerId: customer.id,
+                              }));
+                              setCustomerSearch("");
+                              setCustomerPickerOpen(false);
+                              setValidationErrors((current) => ({
+                                ...current,
+                                customerId: "",
+                              }));
+                            }}
+                            className="flex w-full flex-col px-3 py-2 text-left hover:bg-[#f4f8fb] focus:bg-[#f4f8fb] focus:outline-none"
+                          >
+                            <span className="text-sm font-semibold text-[#183d50]">
+                              {customer.name}
+                            </span>
+                            <span className="text-xs text-[#66808e]">
+                              {customer.phone || "No phone number"}
+                            </span>
+                          </button>
+                        ))
+                      ) : (
+                        <p className="px-3 py-2 text-xs text-[#66808e]">
+                          No matching customers found.
+                        </p>
+                      )}
+                      {!loadingCustomers && customerPage < customerTotalPages && (
+                        <button
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={loadMoreCustomers}
+                          disabled={loadingMoreCustomers}
+                          className="w-full border-t border-[#e4edf2] px-3 py-2 text-left text-xs font-semibold text-[#075778] hover:bg-[#f4f8fb] disabled:opacity-50"
+                        >
+                          {loadingMoreCustomers ? "Loading more…" : "Load more customers"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
                 {validationMessage("customerId")}
               </div>
 
@@ -539,37 +663,50 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
                 />
               </div>
 
-              <div className="flex flex-col gap-1 sm:col-span-2">
+              <div className="flex flex-col gap-1">
                 <label
                   htmlFor="policy-initial-payment"
                   className="text-xs font-semibold text-[#183d50]"
                 >
                   Amount received
+                  <span className="text-[#ba1a1a]"> *</span>
                 </label>
+
                 <input
                   id="policy-initial-payment"
                   type="number"
                   min="0"
                   max={formData.premium === "" ? undefined : formData.premium}
                   step="0.01"
+                  required
                   value={formData.initialPayment}
+                  onInvalid={() => setInitialPaymentNativeInvalid(true)}
                   onChange={(event) => {
                     const value = event.target.value;
                     const amount = Number(value);
+                    const invalid =
+                      value === "" ||
+                      amount < 0 ||
+                      amount > Number(formData.premium);
                     const error =
-                      value !== "" && amount < 0
-                        ? "Amount received cannot be negative."
-                        : value !== "" && amount > Number(formData.premium)
-                          ? "Amount received cannot exceed the policy premium."
-                          : "";
+                      value === ""
+                        ? ""
+                        : amount < 0
+                          ? "Amount received cannot be negative."
+                          : amount > Number(formData.premium)
+                            ? "Amount received cannot exceed the policy premium."
+                            : "";
                     setFormData({ ...formData, initialPayment: value });
+                    setInitialPaymentNativeInvalid(invalid);
                     setValidationErrors((current) => ({
                       ...current,
                       initialPayment: error,
                     }));
                   }}
-                  aria-invalid={Boolean(validationErrors.initialPayment)}
-                  aria-describedby="policy-initial-payment-help"
+                  aria-invalid={Boolean(
+                    validationErrors.initialPayment ||
+                    initialPaymentNativeInvalid,
+                  )}
                   className="h-10 rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 text-sm font-mono text-[#183d50] focus:border-[#075778] focus:bg-white focus:outline-none"
                 />
                 {validationMessage("initialPayment")}

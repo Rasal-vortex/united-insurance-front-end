@@ -43,7 +43,7 @@ export const ReportsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-1 py-1 lg:px-3 lg:py-3">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#183d50]">Renewal report</h1>

@@ -5,6 +5,7 @@ const pageNames = {
   "/overview": "Overview", "/admin/overview": "Overview",
   "/branch/finance": "Branch finance", "/finance": "Branch finance",
   "/admin/branches": "Branches", "/branches": "Branches", "/branch/staff": "Staff", "/staff": "Staff", "/staff-management": "Staff",
+  "/admin/biju-works": "Biju Works", "/biju-works": "Biju Works",
   "/admin/reports": "Reports", "/reports": "Reports", "/branch/customers": "Customers", "/customers": "Customers",
   "/branch/leads": "Leads", "/leads": "Leads", "/branch/policies": "Policies", "/policies": "Policies",
   "/branch/renewals": "Renewals", "/renewals": "Renewals",

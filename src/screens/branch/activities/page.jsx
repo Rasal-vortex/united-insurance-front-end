@@ -57,7 +57,7 @@ export const ActivitiesPage = ({ onNavigate }) => {
   };
 
   return (
-    <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
+    <div className="px-1 py-1 lg:px-3 lg:py-3 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#183d50] tracking-tight mt-1">Activities</h1>
@@ -92,9 +92,9 @@ export const ActivitiesPage = ({ onNavigate }) => {
                 <tr><td colSpan={3} className="py-12 text-center text-[#66808e]">No activities returned.</td></tr>
               ) : activities.map((activity, index) => (
                 <tr key={activity.id || `${activity.type}-${index}`} className="hover:bg-[#f4f8fb]/50 transition-colors h-14">
-                  <td className="px-5 py-3 font-semibold text-[#183d50]">{formatActivityType(activity.type)}</td>
-                  <td className="px-5 py-3 text-[#5c7481]">{activity.customerId ? "Customer activity" : "—"}</td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-1 font-semibold text-[#183d50]">{formatActivityType(activity.type)}</td>
+                  <td className="px-5 py-1 text-[#5c7481]">{activity.customerId ? "Customer activity" : "—"}</td>
+                  <td className="px-5 py-1 text-right">
                     <button type="button" onClick={() => openDetails(activity)} disabled={!activity.id} className="px-2.5 py-1 rounded bg-[#f4f8fb] border border-[#d8e5ec] hover:bg-[#e4f1f7] text-[11px] font-bold text-[#183d50] disabled:opacity-50">Details</button>
                   </td>
                 </tr>

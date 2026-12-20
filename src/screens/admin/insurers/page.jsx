@@ -124,28 +124,9 @@ export const InsurersPage = ({ onNavigate, user }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-4 py-6 lg:px-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5c7481]">
-            <button
-              type="button"
-              onClick={() => onNavigate("/admin/reports")}
-              className="hover:text-[#183d50]"
-            >
-              Administration
-            </button>
-            <MaterialSymbol aria-hidden="true" className="text-xs">
-              chevron_right</MaterialSymbol>
-            <span className="font-bold text-[#183d50]">Insurers</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#183d50] lg:text-3xl">
-            Insurers
-          </h1>
-          <p className="mt-1 text-xs text-[#5c7481]">
-            Manage insurers available for Third Party policies.
-          </p>
-        </div>
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-1 py-1 lg:px-3 lg:py-3">
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold tracking-tight text-[#183d50] lg:text-3xl">Insurers</h1>
         <div className="flex gap-2">
           <button
             type="button"
@@ -232,8 +213,8 @@ export const InsurersPage = ({ onNavigate, user }) => {
               ) : insurers.length ? (
                 insurers.map((insurer) => (
                   <tr key={insurer.id} className="h-14 hover:bg-[#f4f8fb]/50">
-                    <td className="px-5 py-3 font-semibold">{insurer.name}</td>
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-1 font-semibold">{insurer.name}</td>
+                    <td className="px-5 py-1">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${
                           insurer.isActive
@@ -245,7 +226,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
                         {insurer.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    {isAdmin && <td className="px-5 py-3 text-right">
+                    {isAdmin && <td className="px-5 py-1 text-right">
                       <div className="relative inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -324,7 +305,7 @@ export const InsurersPage = ({ onNavigate, user }) => {
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 id="insurer-dialog-title" className="text-lg font-bold text-[#183d50]">
-                  {editingInsurer ? "Edit insurer" : "Add insurer"}
+                  {editingInsurer ? "Update insurer" : "Add insurer"}
                 </h2>
                 <p className="mt-1 text-xs text-[#5c7481]">
                   This name will be available in Third Party policy forms.

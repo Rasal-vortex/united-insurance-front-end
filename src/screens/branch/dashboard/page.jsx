@@ -116,7 +116,7 @@ export const DashboardPage = ({ onNavigate, user }) => {
   const handleRefresh = () => { fetchDashboard(); fetchRenewals(); };
   const retryRenewals = () => fetchRenewals();
 
-  return <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+  return <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-1 py-1 sm:px-2 sm:py-2 lg:px-3 lg:py-3">
 
 
     {error && <div role="alert" className="rounded-md border border-[#efd5d4] bg-[#fff8f7] px-3.5 py-3 text-[12px] text-[#a13e3a]">{error}</div>}

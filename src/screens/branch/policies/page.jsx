@@ -30,7 +30,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const [insurers, setInsurers] = useState([]);
   const [loadingInsurers, setLoadingInsurers] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("ALL");
+  const [expiryFilter, setExpiryFilter] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebouncedValue(searchTerm);
   const [selectedInsurer, setSelectedInsurer] = useState("");
@@ -58,7 +58,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
     insurerId: "",
     premium: "",
     expiryDate: "",
-    status: "",
     insuranceClass: "FIRST_CLASS",
     vehicleNumber: "",
     vehicleType: "",
@@ -74,7 +73,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
       page,
       limit,
       search: debouncedSearchTerm,
-      status: activeTab === "ALL" ? undefined : activeTab,
+      status: expiryFilter,
     };
     policyService
       .getPolicies(params)
@@ -103,7 +102,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   useEffect(() => {
     if (policyId) return;
     fetchPolicies();
-  }, [page, limit, activeTab, debouncedSearchTerm, policyId]);
+  }, [page, limit, expiryFilter, debouncedSearchTerm, policyId]);
 
   useEffect(() => {
     if (!policyId) return;
@@ -230,7 +229,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedInsurer("");
-    setActiveTab("ALL");
+    setExpiryFilter("");
     setPage(1);
   };
 
@@ -257,7 +256,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         expiryDate: detail.expiryDate
           ? String(detail.expiryDate).slice(0, 10)
           : "",
-        status: detail.status ?? "ACTIVE",
         insuranceClass: detail.insuranceClass ?? "FIRST_CLASS",
         vehicleNumber: detail.vehicleNumber ?? "",
         vehicleType: detail.vehicleType ?? "",
@@ -290,7 +288,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         policyNumber: editForm.policyNumber,
         premium: Number(editForm.premium),
         expiryDate: new Date(editForm.expiryDate).toISOString(),
-        status: editForm.status,
         insuranceClass: editForm.insuranceClass,
         ...(editForm.insuranceClass === "FIRST_CLASS"
           ? {
@@ -342,12 +339,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
         </span>
       );
     }
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ffdad6] text-[#ba1a1a] uppercase">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#ba1a1a]" />
-        Cancelled
-      </span>
-    );
+    return <span className="text-[#66808e]">—</span>;
   };
 
   const editFields = [
@@ -401,7 +393,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
       ["Status", policyDetail?.status],
     ];
     return (
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 py-5 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-1 py-1 lg:px-3 lg:py-3">
         <button
           type="button"
           onClick={() => onNavigate("/branch/policies")}
@@ -531,18 +523,20 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                                   ? formatDate(entry.createdAt)
                                   : "—"}
                               </time>
-                              {isBranch && entry.type === "PAYMENT" && entry.id && (
-                                <button
-                                  type="button"
-                                  onClick={() => deletePolicyPayment(entry)}
-                                  disabled={deletingPaymentId === entry.id}
-                                  className="rounded-md border border-[#f2b8b5] px-2.5 py-1 text-xs font-semibold text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"
-                                >
-                                  {deletingPaymentId === entry.id
-                                    ? "Deleting…"
-                                    : "Delete payment"}
-                                </button>
-                              )}
+                              {isBranch &&
+                                entry.type === "PAYMENT" &&
+                                entry.id && (
+                                  <button
+                                    type="button"
+                                    onClick={() => deletePolicyPayment(entry)}
+                                    disabled={deletingPaymentId === entry.id}
+                                    className="rounded-md border border-[#f2b8b5] px-2.5 py-1 text-xs font-semibold text-[#93000a] hover:bg-[#fff4f2] disabled:opacity-50"
+                                  >
+                                    {deletingPaymentId === entry.id
+                                      ? "Deleting…"
+                                      : "Delete payment"}
+                                  </button>
+                                )}
                             </div>
                           </div>
                           <p className="mt-2 whitespace-pre-wrap text-sm text-[#5c7481]">
@@ -679,20 +673,14 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   }
 
   return (
-    <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
+    <div className="px-1 py-1 lg:px-3 lg:py-3 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2 mt-1">
             <h1 className="text-2xl font-bold text-[#183d50] tracking-tight">
               Policies
             </h1>
-            <span className="bg-[#e4f1f7] text-[#164156] text-xs px-2.5 py-0.5 rounded-full font-bold">
-              {total.toLocaleString()} Records
-            </span>
           </div>
-          {/* <p className="text-xs text-[#5c7481]">
-            Manage, track, and filter active, expired, and cancelled insurance contracts across underwriters.
-          </p> */}
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto">
@@ -772,18 +760,17 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                 filter_alt
               </MaterialSymbol>
               <select
-                value={activeTab}
+                value={expiryFilter}
                 onChange={(event) => {
-                  setActiveTab(event.target.value);
+                  setExpiryFilter(event.target.value);
                   setPage(1);
                 }}
-                aria-label="Filter policies by status"
+                aria-label="Filter policies by expiry"
                 className="h-10 w-full pl-9 pr-8 bg-[#f4f8fb] rounded-lg text-xs text-[#183d50] focus:outline-none focus:bg-white border border-[#d8e5ec] appearance-none cursor-pointer"
               >
-                <option value="ALL">All statuses</option>
+                <option value="">All</option>
                 <option value="ACTIVE">Active</option>
                 <option value="EXPIRED">Expired</option>
-                <option value="CANCELLED">Cancelled</option>
               </select>
               <MaterialSymbol className="absolute right-2.5 pointer-events-none text-[#5c7481] text-[18px]">
                 expand_more
@@ -864,7 +851,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                       key={p.id}
                       className="hover:bg-[#f4f8fb]/50 transition-colors h-14 group"
                     >
-                      <td className="px-3 py-3 font-mono font-bold text-[#183d50]">
+                      <td className="px-3 py-1 font-mono font-bold text-[#183d50]">
                         <button
                           type="button"
                           onClick={() => openPolicy(p)}
@@ -876,7 +863,7 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           </MaterialSymbol>
                         </button>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-1">
                         <div className="flex items-center gap-2">
                           <div className="w-7 h-7 rounded-full bg-[#e4f1f7] text-[#164156] flex items-center justify-center text-[11px] font-bold">
                             {p.customerName
@@ -890,10 +877,10 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3  font-mono font-bold text-[#183d50] tabular-nums">
+                      <td className="px-3 py-1  font-mono font-bold text-[#183d50] tabular-nums">
                         {formatCurrency(p.premium)}{" "}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-1">
                         <div className="flex items-center gap-1.5 text-[#183d50]">
                           <span>{formatDate(p.expiryDate)}</span>
                           {isExpiringSoon && p.status === "ACTIVE" && (
@@ -906,8 +893,8 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-3">{getStatusBadge(p.status)}</td>
-                      <td className="pr-4 pl-3 py-3 text-right relative">
+                      <td className="px-3 py-1">{getStatusBadge(p.status)}</td>
+                      <td className="pr-4 pl-3 py-1 text-right relative">
                         <div className="relative inline-block text-left">
                           <button
                             type="button"
@@ -1252,20 +1239,6 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
                   </label>
                 </>
               )}
-              <label className="flex flex-col gap-1 text-xs font-semibold">
-                Status
-                <select
-                  value={editForm.status}
-                  onChange={(event) =>
-                    setEditForm({ ...editForm, status: event.target.value })
-                  }
-                  className="rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] px-3 py-2 text-sm font-normal"
-                >
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="EXPIRED">EXPIRED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
-              </label>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button

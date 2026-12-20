@@ -22,6 +22,7 @@ const navigationGroups = [
     links: [
       { label: "Customers", href: "/branch/customers", icon: Users },
       { label: "Policies", href: "/branch/policies", icon: ShieldCheck },
+      { label: "Insurers", href: "/admin/insurers", icon: Building2 },
       { label: "Renewals", href: "/branch/renewals", icon: CalendarClock },
       // { label: "Branch finance", href: "/branch/finance", icon: Wallet, branchOnly: true },
     ],
@@ -35,8 +36,13 @@ const navigationGroups = [
         icon: GitBranch,
         adminOnly: true,
       },
-      { label: "Staff", href: "/branch/staff", icon: BadgeCheck },
-      { label: "Insurers", href: "/admin/insurers", icon: Building2 },
+      {
+        label: "Biju Works",
+        href: "/admin/biju-works",
+        icon: FolderOpen,
+        adminOnly: true,
+      },
+      { label: "Staff", href: "/branch/staff", icon: BadgeCheck, hidden: true },
     ],
   },
   {
@@ -138,6 +144,7 @@ export const AppSidebar = ({
           {navigationGroups.map((group) => {
             const links = group.links.filter(
               (link) =>
+                !link.hidden &&
                 (!link.adminOnly || isAdmin) && (!link.branchOnly || !isAdmin),
             );
             if (!links.length) return null;

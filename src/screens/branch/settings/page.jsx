@@ -11,7 +11,7 @@ export const SettingsPage = ({ onNavigate }) => {
   };
 
   return (
-    <div className="px-4 py-5 lg:px-8 flex flex-col gap-4 w-full max-w-[1200px] mx-auto">
+    <div className="px-1 py-1 lg:px-3 lg:py-3 flex flex-col gap-4 w-full max-w-[1200px] mx-auto">
       <div>
         <h1 className="text-2xl font-bold text-[#183d50] tracking-tight mt-1">System & Branch Preferences</h1>
         <p className="text-xs text-[#5c7481]">Configure synchronization intervals, underwriting security thresholds, and dispatch alerts.</p>

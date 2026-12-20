@@ -146,7 +146,7 @@ export const OverviewPage = ({ onNavigate, user }) => {
   const totalPages = Math.max(1, Math.ceil(statusRows.length / PAGE_SIZE));
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-4 py-5 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5 px-1 py-1 lg:px-3 lg:py-3">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#183d50]">Overview</h1>
@@ -307,23 +307,23 @@ export const OverviewPage = ({ onNavigate, user }) => {
                   key={row.policyId || `${row.customerId}-${row.policyNumber}`}
                   className="border-t"
                 >
-                  <td className="p-3 font-semibold">
+                  <td className="px-3 py-1 font-semibold">
                     {row.policyNumber || "—"}
                     <div className="text-xs font-normal text-[#5c7481]">
                       {money(row.amount)}
                     </div>
                   </td>
-                  <td className="p-3">{row.name || "—"}</td>
-                  <td className="p-3">{row.mobileNumber || "—"}</td>
-                  <td className="p-3">
+                  <td className="px-3 py-1">{row.name || "—"}</td>
+                  <td className="px-3 py-1">{row.mobileNumber || "—"}</td>
+                  <td className="px-3 py-1">
                     {row.insuranceClass?.replaceAll("_", " ") || "—"}
                   </td>
-                  <td className="p-3">
+                  <td className="px-3 py-1">
                     {row.vehicleNumber
                       ? `${row.vehicleNumber} · ${row.vehicleCategory || ""}`
                       : "—"}
                   </td>
-                  <td className="p-3">
+                  <td className="px-3 py-1">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${row.policyStatus === "ACTIVE" ? "bg-[#e4f1f7] text-[#075778]" : row.policyStatus === "EXPIRED" ? "bg-[#f1f3f4] text-[#5c7481]" : "bg-[#ffdad6] text-[#93000a]"}`}
                     >
@@ -333,7 +333,7 @@ export const OverviewPage = ({ onNavigate, user }) => {
                       {row.policyStatus || "—"}
                     </span>
                   </td>
-                  <td className="p-3">{money(row.outstandingBalance)}</td>
+                  <td className="px-3 py-1">{money(row.outstandingBalance)}</td>
                 </tr>
               ))}
               {!loading && statusRows.length === 0 && (

@@ -9,6 +9,7 @@ import { StaffPage } from "@/screens/branch/staff/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
 import { OverviewPage } from "@/screens/admin/overview/page";
 import { FinancePage } from "@/screens/branch/finance/page";
+import { BijuWorksPage } from "@/screens/admin/biju-works/page";
 import AuthSwitch from "@/components/ui/auth-switch";
 import { getStoredSession, clearStoredSession } from "@/lib/auth";
 import { canAccessRoute } from "@/lib/permissions";
@@ -68,6 +69,8 @@ export default function App({ initialPath = "/overview" }) {
 
   const adminLoginRequired =
     currentPath === "/admin/branches" ||
+    currentPath === "/admin/biju-works" ||
+    currentPath === "/biju-works" ||
     currentPath === "/branches";
 
   useEffect(() => {
@@ -127,6 +130,9 @@ export default function App({ initialPath = "/overview" }) {
       case "/branches":
       case "/admin/branches":
         return <BranchesPage onNavigate={navigate} />;
+      case "/admin/biju-works":
+      case "/biju-works":
+        return <BijuWorksPage />;
       case "/insurers":
       case "/admin/insurers":
         return <InsurersPage onNavigate={navigate} user={user} />;

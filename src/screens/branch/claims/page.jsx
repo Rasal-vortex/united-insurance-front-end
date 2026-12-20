@@ -149,7 +149,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
   };
 
   return (
-    <div className="px-4 lg:px-8 py-6 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
+    <div className="px-1 py-1 lg:px-3 lg:py-3 flex flex-col gap-4 w-full max-w-[1500px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-bold text-[#183d50] tracking-tight">Claims</h1>
@@ -354,7 +354,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                     className="hover:bg-[#f4f8fb]/50 transition-colors group cursor-pointer"
                     onClick={() => handleOpenDetail(c)}
                   >
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-1">
                       <div className="flex items-center gap-2">
                         <MaterialSymbol className="text-[#075778] text-base">
                           {getPolicyTypeIcon(c.policyProduct)}</MaterialSymbol>
@@ -363,7 +363,7 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-1">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-[#e4f1f7] flex items-center justify-center text-[#164156] text-xs font-bold">
                           {c.customerName ? getInitials(c.customerName) : "—"}
@@ -376,18 +376,18 @@ export const ClaimsPage = ({ onNavigate, user }) => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-1">
                       <div className="flex flex-col">
                         <span className="font-mono font-bold text-[#183d50]">{c.policyNumber || "—"}</span>
                         <span className="text-[11px] text-[#5c7481] truncate">{c.policyProduct || "—"}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-[#5c7481]">{formatDate(c.claimDate)}</td>
-                    <td className="px-5 py-3.5 text-right font-mono font-bold text-[#183d50] text-sm tabular-nums">
+                    <td className="px-5 py-1 text-[#5c7481]">{formatDate(c.claimDate)}</td>
+                    <td className="px-5 py-1 text-right font-mono font-bold text-[#183d50] text-sm tabular-nums">
                       {formatCurrency(c.amount)}
                     </td>
-                    <td className="px-5 py-3.5 text-center">{getStatusBadge(c.status)}</td>
-                    <td className="px-5 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-5 py-1 text-center">{getStatusBadge(c.status)}</td>
+                    <td className="px-5 py-1 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
