@@ -9,6 +9,7 @@ import { StaffPage } from "@/screens/branch/staff/page";
 import { ReportsPage } from "@/screens/admin/reports/page";
 import { OverviewPage } from "@/screens/admin/overview/page";
 import { FinancePage } from "@/screens/branch/finance/page";
+import { RenewalsPage } from "@/screens/branch/renewals/page";
 import { BijuWorksPage } from "@/screens/admin/biju-works/page";
 import AuthSwitch from "@/components/ui/auth-switch";
 import { getStoredSession, clearStoredSession } from "@/lib/auth";
@@ -69,6 +70,7 @@ export default function App({ initialPath = "/overview" }) {
 
   const adminLoginRequired =
     currentPath === "/admin/branches" ||
+    currentPath === "/admin/rto-work" ||
     currentPath === "/admin/biju-works" ||
     currentPath === "/biju-works" ||
     currentPath === "/branches";
@@ -84,7 +86,7 @@ export default function App({ initialPath = "/overview" }) {
   useEffect(() => {
     const removedApiPaths = new Set([
       "/", "/dashboard", "/branch/dashboard", "/admin/dashboard",
-      "/leads", "/branch/leads", "/renewals", "/branch/renewals",
+      "/leads", "/branch/leads",
       "/claims", "/branch/claims",
       "/activities", "/branch/activities",
     ]);
@@ -130,6 +132,7 @@ export default function App({ initialPath = "/overview" }) {
       case "/branches":
       case "/admin/branches":
         return <BranchesPage onNavigate={navigate} />;
+      case "/admin/rto-work":
       case "/admin/biju-works":
       case "/biju-works":
         return <BijuWorksPage />;
@@ -152,6 +155,9 @@ export default function App({ initialPath = "/overview" }) {
       case "/finance":
       case "/branch/finance":
         return <FinancePage onNavigate={navigate} />;
+      case "/renewals":
+      case "/branch/renewals":
+        return <RenewalsPage onNavigate={navigate} />;
       default:
         return <OverviewPage onNavigate={navigate} user={user} />;
     }

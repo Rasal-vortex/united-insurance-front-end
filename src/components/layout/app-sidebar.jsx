@@ -23,7 +23,7 @@ const navigationGroups = [
       { label: "Customers", href: "/branch/customers", icon: Users },
       { label: "Policies", href: "/branch/policies", icon: ShieldCheck },
       { label: "Insurers", href: "/admin/insurers", icon: Building2 },
-      { label: "Renewals", href: "/branch/renewals", icon: CalendarClock },
+      { label: "Renewals", href: "/branch/renewals", icon: CalendarClock, branchOnly: true },
       // { label: "Branch finance", href: "/branch/finance", icon: Wallet, branchOnly: true },
     ],
   },
@@ -37,8 +37,8 @@ const navigationGroups = [
         adminOnly: true,
       },
       {
-        label: "Biju Works",
-        href: "/admin/biju-works",
+        label: "RTO Work",
+        href: "/admin/rto-work",
         icon: FolderOpen,
         adminOnly: true,
       },
@@ -48,8 +48,8 @@ const navigationGroups = [
   {
     title: "Insights",
     links: [
-      { label: "Overview", href: "/overview", icon: LayoutDashboard },
-      { label: "Reports", href: "/admin/reports", icon: FileText },
+      { label: "Overview", href: "/overview", icon: LayoutDashboard, hidden: true },
+      { label: "Reports", href: "/admin/reports", icon: FileText, hidden: true },
     ],
   },
 ];
@@ -154,7 +154,7 @@ export const AppSidebar = ({
                   {group.title}
                 </h2>
                 <div className="space-y-0.5">
-                  {links.map(({ label, href, icon: Icon, adminOnly }) => (
+                  {links.map(({ label, href, icon: Icon }) => (
                     <a
                       key={href}
                       href={href}
@@ -175,11 +175,6 @@ export const AppSidebar = ({
                         className={`transition-transform duration-200 ${isActive(href) ? "scale-105 text-[#075778]" : "text-[#77909d] group-hover:text-[#064968]"}`}
                       />
                       <span className="flex-1">{label}</span>
-                      {adminOnly && (
-                        <span className="rounded bg-[#dce8ee] px-1.5 py-0.5 text-[9px] font-semibold text-[#526b78]">
-                          Admin
-                        </span>
-                      )}
                       {isActive(href) && (
                         <ChevronRight
                           size={13}

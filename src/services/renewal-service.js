@@ -16,5 +16,11 @@ export const renewalService = {
       method: "PATCH",
       body: JSON.stringify(input)
     });
+  },
+  async completeRenewal(id, input) {
+    return apiClient(`/api/renewals/${id}/complete`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
   }
 };

@@ -13,7 +13,7 @@ const ADMIN_ONLY_PATHS = new Set([
   "/admin/biju-works",
   "/biju-works",
 ]);
-const BRANCH_ONLY_PATHS = new Set(["/branch/finance", "/finance"]);
+const BRANCH_ONLY_PATHS = new Set(["/branch/finance", "/finance", "/branch/renewals", "/renewals"]);
 const ADMIN_LOGIN_PATHS = new Set(["/auth/admin-login", "/(auth)/admin-login"]);
 const BRANCH_LOGIN_PATHS = new Set(["/auth/branch-login", "/(auth)/branch-login"]);
 

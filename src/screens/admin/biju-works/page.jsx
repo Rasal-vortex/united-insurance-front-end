@@ -54,12 +54,12 @@ export const BijuWorksPage = () => {
         search: debouncedSearch.trim(),
         status: statusFilter,
       });
-      if (!Array.isArray(response?.data)) throw new Error("The Biju Works response did not contain a data array.");
+      if (!Array.isArray(response?.data)) throw new Error("The RTO Work response did not contain a data array.");
       setWorks(response.data);
       setTotal(Number(response?.meta?.total ?? response.data.length));
       setTotalPages(Number(response?.meta?.totalPages ?? Math.max(1, Math.ceil(response.data.length / PAGE_SIZE))));
     } catch (err) {
-      setError(err?.message || "Could not load Biju Works.");
+      setError(err?.message || "Could not load RTO Work.");
     } finally {
       setLoading(false);
     }
@@ -130,7 +130,7 @@ export const BijuWorksPage = () => {
   return (
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-1 py-1 lg:px-3 lg:py-3">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-[#183d50]">Biju Works</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#183d50]">RTO Work</h1>
         <button type="button" onClick={openCreate} className="inline-flex items-center gap-1.5 rounded-lg bg-[#075778] px-4 py-2.5 text-xs font-bold text-white hover:opacity-90">
           <MaterialSymbol aria-hidden="true" className="text-base">add</MaterialSymbol> Add Work
         </button>
@@ -139,7 +139,7 @@ export const BijuWorksPage = () => {
       <section className="overflow-hidden rounded-xl border border-[#e4edf2] bg-white shadow-xs">
         <div className="grid grid-cols-1 gap-3 border-b border-[#e4edf2] p-4 sm:grid-cols-[minmax(0,1fr)_220px]">
           <label className="relative block">
-            <span className="sr-only">Search Biju Works</span>
+            <span className="sr-only">Search RTO Work</span>
             <MaterialSymbol aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#66808e]">search</MaterialSymbol>
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search vehicle or client phone..." className="h-10 w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] pl-9 pr-3 text-xs text-[#183d50] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
           </label>
@@ -152,7 +152,7 @@ export const BijuWorksPage = () => {
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead><tr className="h-10 border-b border-[#e4edf2] bg-[#f4f8fb]/70 text-[11px] font-bold uppercase tracking-wider text-[#5c7481]"><th className="px-4 py-2">Vehicle Number</th><th className="px-4 py-2">Client Phone Number</th><th className="px-4 py-2">Work Type</th><th className="px-4 py-2">Funds Received</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">Created</th><th className="px-4 py-2 text-right">Actions</th></tr></thead>
             <tbody className="divide-y divide-[#e4edf2] text-[#183d50]">
-              {loading ? <tr><td colSpan={7} className="py-10 text-center text-[#66808e]">Loading work items...</td></tr> : error ? <tr><td colSpan={7} className="py-10 text-center text-[#ba1a1a]">{error}</td></tr> : works.length ? works.map((work) => <tr key={work.id} className="hover:bg-[#f4f8fb]/50"><td className="px-4 py-1.5 font-mono font-semibold">{work.vehicleNumber}</td><td className="px-4 py-1.5">{work.clientPhoneNumber}</td><td className="px-4 py-1.5">{WORK_TYPES.find(([value]) => value === work.workType)?.[1] || work.workType}</td><td className="px-4 py-1.5 font-mono">{formatCurrency(Number(work.fundsReceived))}</td><td className="px-4 py-1.5"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusStyle(work.status)}`}>{STATUSES.find(([value]) => value === work.status)?.[1] || work.status}</span></td><td className="px-4 py-1.5">{formatDate(work.createdAt)}</td><td className="px-4 py-1.5 text-right"><button type="button" onClick={() => openEdit(work)} className="rounded-md border border-[#d8e5ec] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#f4f8fb]">Edit</button></td></tr>) : <tr><td colSpan={7} className="py-10 text-center text-[#66808e]">No Biju Works found. Add a work item to get started.</td></tr>}
+              {loading ? <tr><td colSpan={7} className="py-10 text-center text-[#66808e]">Loading work items...</td></tr> : error ? <tr><td colSpan={7} className="py-10 text-center text-[#ba1a1a]">{error}</td></tr> : works.length ? works.map((work) => <tr key={work.id} className="hover:bg-[#f4f8fb]/50"><td className="px-4 py-1.5 font-mono font-semibold">{work.vehicleNumber}</td><td className="px-4 py-1.5">{work.clientPhoneNumber}</td><td className="px-4 py-1.5">{WORK_TYPES.find(([value]) => value === work.workType)?.[1] || work.workType}</td><td className="px-4 py-1.5 font-mono">{formatCurrency(Number(work.fundsReceived))}</td><td className="px-4 py-1.5"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusStyle(work.status)}`}>{STATUSES.find(([value]) => value === work.status)?.[1] || work.status}</span></td><td className="px-4 py-1.5">{formatDate(work.createdAt)}</td><td className="px-4 py-1.5 text-right"><button type="button" onClick={() => openEdit(work)} className="rounded-md border border-[#d8e5ec] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#f4f8fb]">Edit</button></td></tr>) : <tr><td colSpan={7} className="py-10 text-center text-[#66808e]">No RTO work found. Add a work item to get started.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -175,3 +175,4 @@ export const BijuWorksPage = () => {
     </div>
   );
 };
+

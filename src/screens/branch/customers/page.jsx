@@ -185,7 +185,7 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
                         <th className="px-4 py-3">Created At</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="[&_tr]:transition-colors [&_tr:hover]:bg-[#f8fbfc]">
                       {(Array.isArray(customerDetail.policies)
                         ? customerDetail.policies
                         : []
@@ -196,8 +196,8 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
                               ? null
                               : Number(policy.balanceDue);
                           return (
-                            <tr key={policy.id} className="border-t">
-                              <td className="px-4 py-1">
+                            <tr key={policy.id} className="border-t border-[#e8eff3]">
+                              <td className="px-4 py-3">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -210,17 +210,17 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
                                   {policy.policyNumber || "—"}
                                 </button>
                               </td>
-                              <td className="px-4 py-1">
+                              <td className="px-4 py-3">
                                 {policy.premium != null
                                   ? formatCurrency(policy.premium)
                                   : "—"}
                               </td>
-                              <td className="px-4 py-1">
+                              <td className="px-4 py-3">
                                 {policy.expiryDate
                                   ? formatDate(policy.expiryDate)
                                   : "—"}
                               </td>
-                              <td className="px-4 py-1">
+                              <td className="px-4 py-3">
                                 {balanceDue == null ? (
                                   <span className="text-[#66808e]">
                                     Balance unavailable
@@ -235,7 +235,7 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-1">
+                              <td className="px-4 py-3">
                                 {policy.createdAt
                                   ? formatDate(policy.createdAt)
                                   : "—"}
