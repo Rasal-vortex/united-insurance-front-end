@@ -2,6 +2,7 @@ import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useCallback, useEffect, useState } from "react";
 import { renewalService } from "@/services/renewal-service";
 import { formatDate } from "@/lib/utils";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const getRows = (response) =>
   Array.isArray(response?.data) ? response.data : [];
@@ -15,6 +16,10 @@ export const RenewalsPage = ({ onNavigate }) => {
   const [totalPages, setTotalPages] = useState(1);
   const [activeRenewal, setActiveRenewal] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  useEscapeClose(() => setActiveRenewal(null), {
+    open: Boolean(activeRenewal),
+    canClose: !detailLoading,
+  });
   const limit = 10;
 
   const fetchRenewals = useCallback(async () => {

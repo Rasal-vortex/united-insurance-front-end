@@ -6,9 +6,10 @@ import { CreateBranchDialog } from "@/components/dialogs/create-branch-dialog";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import toast from "react-hot-toast";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 const PAGE_SIZE = 10;
 
-export const BranchesPage = ({ onNavigate }) => {
+export const BranchesPage = () => {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,6 +23,10 @@ export const BranchesPage = ({ onNavigate }) => {
   const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  useEscapeClose(() => setEditingBranch(null), {
+    open: Boolean(editingBranch),
+    canClose: !savingEdit,
+  });
 
   const fetchBranches = async () => {
     setLoading(true);
@@ -116,11 +121,6 @@ export const BranchesPage = ({ onNavigate }) => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 px-1 py-1 lg:px-3 lg:py-3">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5c7481]">
-            <button type="button" onClick={() => onNavigate("/admin/reports")} className="hover:text-[#183d50]">Administration</button>
-            <MaterialSymbol aria-hidden="true" className="text-xs">chevron_right</MaterialSymbol>
-            <span className="font-bold text-[#183d50]">Branches</span>
-          </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#183d50] lg:text-3xl">Branches</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -128,21 +128,17 @@ export const BranchesPage = ({ onNavigate }) => {
             <MaterialSymbol aria-hidden="true" className="text-base">add</MaterialSymbol>
             Add Branch
           </button>
-          <button type="button" onClick={fetchBranches} disabled={loading} className="inline-flex items-center gap-1.5 rounded-lg bg-[#075778] px-4 py-2.5 text-xs font-bold text-[#ffffff] disabled:opacity-50">
-            <MaterialSymbol aria-hidden="true" className="text-base">refresh</MaterialSymbol>
-            {loading ? "Loading..." : "Refresh"}
-          </button>
         </div>
       </header>
 
-      <section className="rounded-xl border border-[#e4edf2] bg-white p-4 shadow-xs">
+      <div>
         <label htmlFor="branch-search" className="sr-only">Search branches by name or code</label>
         <div className="relative flex max-w-lg items-center">
           <MaterialSymbol aria-hidden="true" className="pointer-events-none absolute left-3 text-lg text-[#66808e]">search</MaterialSymbol>
           <input id="branch-search" type="search" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder="Search branches by name or code..." className="w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] py-2 pl-9 pr-9 text-xs text-[#183d50] placeholder:text-[#66808e] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]" />
           {searchTerm && <button type="button" onClick={() => { setSearchTerm(""); setPage(1); }} aria-label="Clear branch search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#66808e] hover:bg-[#e4edf2]"><MaterialSymbol aria-hidden="true" className="text-base">close</MaterialSymbol></button>}
         </div>
-      </section>
+      </div>
 
       {error && <div role="alert" className="rounded-lg border border-[#ffdad6] bg-[#fff4f2] p-4 text-sm text-[#93000a]">{error}</div>}
 

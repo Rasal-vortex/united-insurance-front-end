@@ -29,7 +29,7 @@ export const AppShell = ({ currentPath, onNavigate, user, onLogout, children }) 
           currentPath={currentPath}
         />
 
-        <main id="main-content" tabIndex={-1} className="relative flex min-h-screen w-full flex-col bg-[#f6f5f8] pt-14 pb-6">{children}</main>
+        <main id="main-content" tabIndex={-1} className="relative flex min-h-[calc(100vh-3.5rem)] w-full flex-col bg-[#f6f5f8]">{children}</main>
       </div>
     </div>
   );

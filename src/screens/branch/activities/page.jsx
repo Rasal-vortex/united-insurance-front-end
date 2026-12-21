@@ -1,6 +1,7 @@
 import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useCallback, useEffect, useState } from "react";
 import { activityService } from "@/services/activity-service";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const getRows = (response) => Array.isArray(response?.data) ? response.data : [];
 
@@ -18,8 +19,12 @@ export const ActivitiesPage = ({ onNavigate }) => {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedActivity, setSelectedActivity] = useState(null);
-  const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detail, setDetail] = useState(null);
+  useEscapeClose(() => setSelectedActivity(null), {
+    open: Boolean(selectedActivity),
+    canClose: !detailLoading,
+  });
 
   const loadActivities = useCallback(async () => {
     setLoading(true);

@@ -2,6 +2,7 @@ import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState } from "react";
 import { customerService } from "@/services/customer-service";
 import toast from "react-hot-toast";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 export const CreateCustomerDialog = ({ isOpen, onClose, onCreated }) => {
   const [submitting, setSubmitting] = useState(false);
@@ -10,6 +11,7 @@ export const CreateCustomerDialog = ({ isOpen, onClose, onCreated }) => {
     name: "",
     phone: "",
   });
+  useEscapeClose(onClose, { open: isOpen, priority: 60, canClose: !submitting });
 
   if (!isOpen) return null;
 

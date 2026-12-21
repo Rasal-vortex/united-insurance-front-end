@@ -3,6 +3,7 @@ import { leadService } from "@/services/lead-service";
 import { formatDate } from "@/lib/utils";
 import { CreateLeadDialog } from "@/components/dialogs/create-lead-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const EMPTY_FORM = { name: "", phone: "", email: "", source: "", interest: "", status: "NEW", nextFollowUpAt: "", notes: "" };
 const STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"];
@@ -10,6 +11,9 @@ const STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"];
 export const LeadsPage = ({ onNavigate, user }) => {
   const isBranch = user?.userType === "BRANCH";
   const [leads, setLeads] = useState([]), [loading, setLoading] = useState(true), [error, setError] = useState(""), [statusFilter, setStatusFilter] = useState("ALL"), [search, setSearch] = useState(""), [createOpen, setCreateOpen] = useState(false), [selected, setSelected] = useState(null), [editing, setEditing] = useState(null), [editForm, setEditForm] = useState(EMPTY_FORM), [editError, setEditError] = useState(""), [saving, setSaving] = useState(false), [busyId, setBusyId] = useState(null);
+  useEscapeClose(() => setSelected(null), { open: Boolean(selected) });
+  useEscapeClose(() => setEditing(null), { open: Boolean(editing), priority: 55, canClose: !saving });
+  useEscapeClose(() => setCreateOpen(false), { open: createOpen, priority: 60 });
   const debouncedSearch = useDebouncedValue(search);
   const fetchLeads = async () => { setLoading(true); setError(""); try { const response = await leadService.getLeads({ page: 1, limit: 100, search: debouncedSearch, status: statusFilter === "ALL" ? undefined : statusFilter }); if (!Array.isArray(response?.data)) throw new Error("Invalid leads response."); setLeads(response.data); } catch (err) { setError(err?.message || "Could not load leads."); } finally { setLoading(false); } };
   useEffect(() => { fetchLeads(); }, [debouncedSearch, statusFilter]);

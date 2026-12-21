@@ -5,6 +5,7 @@ import { getAuthUser, getStoredSession } from "@/lib/auth";
 import toast from "react-hot-toast";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const MOCK_BRANCH_NAMES = ["South Branch", "North Branch"];
 const PAGE_SIZE = 10;
@@ -33,6 +34,20 @@ export const StaffPage = ({ onNavigate, user }) => {
   const [creating, setCreating] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [openActionId, setOpenActionId] = useState(null);
+  useEscapeClose(() => setSelectedStaff(null), {
+    open: Boolean(selectedStaff),
+    canClose: !detailLoading,
+  });
+  useEscapeClose(() => setEditingStaff(null), {
+    open: Boolean(editingStaff),
+    priority: 55,
+    canClose: !savingEdit && !editLoading,
+  });
+  useEscapeClose(() => setCreateOpen(false), {
+    open: createOpen,
+    priority: 60,
+    canClose: !creating,
+  });
 
   const fetchStaff = async () => {
     setLoading(true);

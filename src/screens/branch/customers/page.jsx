@@ -8,6 +8,7 @@ import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { MoreVertical, Pencil } from "@/components/ui/material-icons";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const PAGE_SIZE = 10;
 
@@ -34,6 +35,10 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
   const [customerDetail, setCustomerDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  useEscapeClose(() => setEditing(null), {
+    open: Boolean(editing),
+    canClose: !saving,
+  });
 
   useEffect(() => {
     if (!customerId) return;
@@ -263,9 +268,6 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
       <header className="flex items-end justify-between">
         <div>
           <h1 className="mt-1 text-2xl font-bold">Customers</h1>
-          <p className="text-xs text-[#5c7481]">
-            Manage customer contact information and records.
-          </p>
         </div>
         <div className="flex gap-2">
           {isBranch && (
@@ -277,16 +279,15 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
               + Add Customer
             </button>
           )}
-          <button
-            type="button"
-            onClick={fetchCustomers}
-            className="rounded-lg bg-[#075778] px-4 py-2 text-xs font-bold text-[#ffffff]"
-          >
-            Refresh
-          </button>
         </div>
       </header>
       <div className="relative max-w-lg">
+        <MaterialSymbol
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#66808e]"
+        >
+          search
+        </MaterialSymbol>
         <input
           type="search"
           value={search}
@@ -295,7 +296,8 @@ export const CustomersPage = ({ onNavigate, user, customerId }) => {
             setPage(1);
           }}
           placeholder="Search customers by name or phone..."
-          className="w-full rounded-lg border bg-[#f4f8fb] px-3 py-2 pr-9 text-xs"
+          aria-label="Search customers by name or phone"
+          className="h-10 w-full rounded-lg border border-[#d8e5ec] bg-[#f4f8fb] pl-9 pr-10 text-xs text-[#183d50] placeholder:text-[#66808e] transition-colors focus:border-[#075778] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#075778]"
         />
         {search && (
           <button

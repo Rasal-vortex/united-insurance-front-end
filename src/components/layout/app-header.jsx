@@ -31,7 +31,7 @@ export const AppHeader = ({ user, onLogout, onOpenMobileSidebar, currentPath }) 
     };
   }, []);
 
-  return <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-[#d6e3ea] bg-white px-4 lg:left-56 lg:px-6">
+  return <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#d6e3ea] bg-white px-4 lg:px-6">
     <div className="flex min-w-0 items-center gap-3">
       <button type="button" onClick={onOpenMobileSidebar} aria-label="Open navigation" className="flex h-9 w-9 items-center justify-center rounded-md text-[#4e6977] hover:bg-[#eff5f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075778] lg:hidden"><Menu size={19} /></button>
       <div className="flex min-w-0 items-center gap-2 text-[12px]">

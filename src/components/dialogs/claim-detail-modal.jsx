@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { claimService } from "@/services/claim-service";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const claimStatuses = ["REPORTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "SETTLED"];
 
@@ -9,6 +10,7 @@ export const ClaimDetailModal = ({ claim, isOpen, onClose, onUpdated, user, mode
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const isBranch = user?.userType === "BRANCH";
+  useEscapeClose(onClose, { open: isOpen && Boolean(claim), priority: 50, canClose: !saving });
 
   useEffect(() => {
     setStatus(claim?.status || "");

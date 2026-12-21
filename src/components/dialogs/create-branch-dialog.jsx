@@ -2,6 +2,7 @@ import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState } from "react";
 import { branchService } from "@/services/branch-service";
 import toast from "react-hot-toast";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,6 +16,7 @@ export const CreateBranchDialog = ({ isOpen, onClose, onCreated }) => {
     email: "",
     address: "",
   });
+  useEscapeClose(onClose, { open: isOpen, priority: 60, canClose: !submitting });
 
   if (!isOpen) return null;
 

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { insurerService } from "@/services/insurer-service";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +27,15 @@ export const InsurersPage = ({ onNavigate, user }) => {
   const [busyId, setBusyId] = useState("");
   const [openMenuId, setOpenMenuId] = useState("");
   const [confirmDeactivate, setConfirmDeactivate] = useState(null);
+  useEscapeClose(() => setDialogOpen(false), {
+    open: dialogOpen,
+    canClose: !saving,
+  });
+  useEscapeClose(() => setConfirmDeactivate(null), {
+    open: Boolean(confirmDeactivate),
+    priority: 60,
+    canClose: !busyId,
+  });
 
   const loadInsurers = async () => {
     setLoading(true);

@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { formatCurrency, formatDate, getDaysLeft } from "@/lib/utils";
 import { CreatePolicyDialog } from "@/components/dialogs/create-policy-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const vehicleCategoryOptions = [
   { value: "TWO_WHEELER", label: "Two-wheeler" },
@@ -65,6 +66,14 @@ export const PoliciesPage = ({ onNavigate, user, policyId }) => {
   const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [error, setError] = useState("");
+  useEscapeClose(() => setPaymentOpen(false), {
+    open: paymentOpen,
+    canClose: !savingPayment,
+  });
+  useEscapeClose(() => setEditingPolicy(null), {
+    open: Boolean(editingPolicy),
+    canClose: !savingEdit,
+  });
 
   const fetchPolicies = () => {
     setLoading(true);

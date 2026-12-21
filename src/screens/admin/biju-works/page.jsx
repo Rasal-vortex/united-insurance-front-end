@@ -5,6 +5,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { bijuWorkService } from "@/services/biju-work-service";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const PAGE_SIZE = 10;
 const WORK_TYPES = [
@@ -38,6 +39,10 @@ export const BijuWorksPage = () => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  useEscapeClose(() => setDialogOpen(false), {
+    open: dialogOpen,
+    canClose: !saving,
+  });
 
   const loadWorks = async () => {
     setLoading(true);

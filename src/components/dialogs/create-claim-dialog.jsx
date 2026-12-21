@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { customerService } from "@/services/customer-service";
 import { policyService } from "@/services/policy-service";
 import { claimService } from "@/services/claim-service";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
   const [customers, setCustomers] = useState([]);
@@ -18,6 +19,7 @@ export const CreateClaimDialog = ({ isOpen, onClose, onCreated }) => {
     amount: "",
     notes: "",
   });
+  useEscapeClose(onClose, { open: isOpen, priority: 60, canClose: !submitting });
 
   useEffect(() => {
     if (isOpen) {

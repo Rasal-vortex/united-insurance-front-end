@@ -1,6 +1,7 @@
 import { MaterialSymbol } from "@/components/ui/material-icons";
 import { useState } from "react";
 import { leadService } from "@/services/lead-service";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 export const CreateLeadDialog = ({ isOpen, onClose, onCreated }) => {
   const [submitting, setSubmitting] = useState(false);
@@ -15,6 +16,7 @@ export const CreateLeadDialog = ({ isOpen, onClose, onCreated }) => {
     nextFollowUpAt: "",
     notes: "",
   });
+  useEscapeClose(onClose, { open: isOpen, priority: 60, canClose: !submitting });
 
   if (!isOpen) return null;
 

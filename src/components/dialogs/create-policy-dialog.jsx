@@ -6,6 +6,7 @@ import { insurerService } from "@/services/insurer-service";
 import { CreateCustomerDialog } from "@/components/dialogs/create-customer-dialog";
 import toast from "react-hot-toast";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useEscapeClose } from "@/hooks/use-escape-close";
 
 const CUSTOMER_PAGE_SIZE = 20;
 
@@ -57,6 +58,12 @@ export const CreatePolicyDialog = ({ isOpen, onClose, onCreated }) => {
     insuranceClass: "FIRST_CLASS",
     vehicleNumber: "",
     vehicleType: "",
+  });
+  useEscapeClose(onClose, { open: isOpen, priority: 50, canClose: !submitting });
+  useEscapeClose(() => setCreateInsurerOpen(false), {
+    open: isOpen && createInsurerOpen,
+    priority: 60,
+    canClose: !savingInsurer,
   });
 
   const loadInsurers = async (preferredInsurerId = "") => {
