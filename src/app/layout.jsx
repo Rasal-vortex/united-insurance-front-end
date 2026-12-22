@@ -12,9 +12,8 @@ export async function generateMetadata() {
 
   return {
     metadataBase: new URL(siteUrl),
-    title: "United Insurance CRM",
-    description:
-      "Insurance CRM for policy administration, customer operations, and branch management.",
+    title: "United Insurance",
+    description: "Explore insurance options and trusted service from United Insurance.",
     openGraph: {
       title: "United Insurance Agency",
       description: "Trusted vehicle insurance solutions for cars, two-wheelers, and commercial vehicles.",

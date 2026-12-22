@@ -63,12 +63,16 @@ export default function App({ initialPath = "/overview" }) {
   };
 
   const isLoginPath =
+    currentPath === "/admin" ||
+    currentPath === "/branch-login" ||
     currentPath === "/auth/admin-login" ||
     currentPath === "/(auth)/admin-login" ||
     currentPath === "/auth/branch-login" ||
     currentPath === "/(auth)/branch-login";
 
   const adminLoginRequired =
+    currentPath === "/admin" ||
+    currentPath.startsWith("/admin/") ||
     currentPath === "/admin/branches" ||
     currentPath === "/admin/rto-work" ||
     currentPath === "/admin/biju-works" ||
@@ -101,12 +105,12 @@ export default function App({ initialPath = "/overview" }) {
       : <AuthSwitch initialMode="branch" onSuccess={handleLoginSuccess} onNavigate={navigate} />;
   }
 
-  if (currentPath === "/auth/admin-login" || currentPath === "/(auth)/admin-login") {
+  if (currentPath === "/admin" || currentPath === "/auth/admin-login" || currentPath === "/(auth)/admin-login") {
     if (user) return null;
     return <AuthSwitch initialMode="admin" onSuccess={handleLoginSuccess} onNavigate={navigate} />;
   }
 
-  if (currentPath === "/auth/branch-login" || currentPath === "/(auth)/branch-login") {
+  if (currentPath === "/branch-login" || currentPath === "/auth/branch-login" || currentPath === "/(auth)/branch-login") {
     if (user) return null;
     return <AuthSwitch initialMode="branch" onSuccess={handleLoginSuccess} onNavigate={navigate} />;
   }
