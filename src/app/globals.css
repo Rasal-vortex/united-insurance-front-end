@@ -252,3 +252,48 @@ main button:active:not(:disabled) {
   }
 }
 
+
+/* Public site motion: native scrolling stays in control. */
+html:has(.public-site){scroll-behavior:smooth;scroll-padding-top:84px}
+.public-site [id]{scroll-margin-top:84px}
+.public-site .vehicle-card,.public-site .service-card,.public-site .why-grid>div,.public-site .help-strip article,.public-site .faq-row{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,border-color .28s ease}
+.public-site .vehicle-card:hover,.public-site .service-card:hover,.public-site .help-strip article:hover{transform:translateY(-4px)}
+.public-site .vehicle-card>div{transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.public-site .vehicle-card:hover>div{transform:scale(1.045)}
+.public-site a,.public-site button{transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .2s ease}
+.public-site :focus-visible{outline:2px solid #d5a83e;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html:has(.public-site){scroll-behavior:auto}.public-site *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Header follows the United brand palette and floats after the hero. */
+.public-site .site-header{background:#102b35;color:#fff;transition:background .35s ease,box-shadow .35s ease,top .35s ease,width .35s ease,margin .35s ease,border-radius .35s ease,backdrop-filter .35s ease}
+.public-site .site-header .site-logo,.public-site .site-header nav a,.public-site .site-header .mobile-menu{color:#fff}
+.public-site .site-header.is-scrolled{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100% - 40px));height:66px;margin:0 auto;padding-inline:28px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(16,43,53,.76);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 12px 36px rgba(5,24,31,.2)}
+.public-site .site-header.is-scrolled nav a{color:#fff}
+.public-site .site-header.is-scrolled .site-logo{color:#fff}
+@media(max-width:620px){.public-site .site-header.is-scrolled{top:8px;width:calc(100% - 20px);height:auto;min-height:58px;padding:5px 14px;border-radius:28px}.public-site .site-header.is-scrolled nav{background:rgba(16,43,53,.94);border-radius:16px;padding:12px}}
+@media(prefers-reduced-motion:reduce){.public-site .site-header{transition:none}}
+
+/* Scrolled navigation palette and mobile menu motion. */
+.public-site .site-header.is-scrolled{border:0;background:rgba(225,233,244,.94);box-shadow:0 12px 34px rgba(7,35,50,.22),0 2px 8px rgba(7,35,50,.12)}
+.public-site .site-header.is-scrolled .site-logo,.public-site .site-header.is-scrolled nav a,.public-site .site-header.is-scrolled .mobile-menu{color:#102b35;font-weight:650}
+.public-site .site-header.is-scrolled nav a:hover,.public-site .site-header.is-scrolled nav a:focus-visible{color:#e1b04a}
+@media(min-width:621px){.public-site .site-header.is-scrolled nav a{font-size:13px;letter-spacing:.015em}.public-site .site-header.is-scrolled .site-logo{font-size:13px}}
+@media(max-width:620px){.public-site .site-header nav{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;overflow:hidden;max-height:0;padding:0;margin:0;transition:max-height .32s ease,opacity .25s ease,visibility .32s,padding .32s ease,margin .32s ease}.public-site .site-header nav.nav-open{display:flex;flex-wrap:wrap;grid-template-rows:1fr;max-height:220px;opacity:1;visibility:visible;margin-top:7px;padding:12px 8px;gap:12px}.public-site .site-header nav a{color:#102b35;font-weight:650}.public-site .site-header.is-scrolled nav{background:rgba(225,233,244,.97)}.public-site .site-header.is-scrolled nav.nav-open{max-height:220px}.public-site .site-header .mobile-menu{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:23px;cursor:pointer}.public-site .site-header.is-scrolled .mobile-menu{color:#102b35}.public-site .site-header.is-scrolled nav a:hover{color:#e1b04a}}
+
+/* Keep the United pale-blue glass navigation at every scroll position. */
+.public-site .site-header{background:rgba(225,233,244,.88);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 8px 28px rgba(7,35,50,.16)}
+.public-site .site-header .site-logo,.public-site .site-header nav a,.public-site .site-header .mobile-menu{color:#102b35}
+.public-site .site-header nav a:hover,.public-site .site-header nav a:focus-visible{color:#e1b04a}
+.public-site .site-header.is-scrolled{background:rgba(225,233,244,.88)}
+/* Stronger glass blur for the navigation surface. */
+.public-site .site-header,.public-site .site-header.is-scrolled{background:rgba(225,233,244,.62);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.public-site .site-header .site-logo img{width:150px;height:auto;object-fit:contain}
+@media(max-width:620px){.public-site .site-header .site-logo img{width:116px;height:auto}}
+/* Keep navbar typography identical before and after the scroll transition. */
+.public-site .site-header nav a,.public-site .site-header.is-scrolled nav a{color:#102b35;font-size:13px;font-weight:650;letter-spacing:.015em;text-decoration:none}
+.public-site .site-header nav a:hover,.public-site .site-header nav a:focus-visible,.public-site .site-header.is-scrolled nav a:hover,.public-site .site-header.is-scrolled nav a:focus-visible{color:#e1b04a}
+/* Compact navbar logo to 65% while preserving breathing room. */
+.public-site .site-header .site-logo img{width:97.5px;height:auto}
+.public-site .site-header{padding-inline:30px;gap:28px}
+.public-site .site-header nav{gap:24px}
+@media(max-width:620px){.public-site .site-header .site-logo img{width:75px}.public-site .site-header{padding-inline:16px;gap:10px}.public-site .site-header nav{gap:12px}}
