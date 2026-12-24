@@ -15,15 +15,19 @@ export default function PremiumCursor() {
     if (!root || !ring || !dot) return;
 
     const finePointer = window.matchMedia("(pointer: fine)");
+    const coarsePointer = window.matchMedia("(pointer: coarse)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if ((!finePointer.matches && !coarsePointer.matches) || reducedMotion.matches) return;
 
     root.classList.add("has-premium-cursor");
     let activeTarget = null;
+    let touchActive = false;
+    let hideTimer;
     const moveRingX = gsap.quickTo(ring, "x", { duration: 0.22, ease: "power3.out" });
     const moveRingY = gsap.quickTo(ring, "y", { duration: 0.22, ease: "power3.out" });
 
     const move = (event) => {
+      if (event.pointerType === "touch" && !touchActive) return;
       gsap.set(dot, { x: event.clientX, y: event.clientY });
       moveRingX(event.clientX);
       moveRingY(event.clientY);
@@ -41,17 +45,36 @@ export default function PremiumCursor() {
       activeTarget = null;
     };
     const enter = () => root.classList.add("cursor-visible");
+    const touchStart = (event) => {
+      if (event.pointerType !== "touch") return;
+      touchActive = true;
+      clearTimeout(hideTimer);
+      move(event);
+    };
+    const touchEnd = (event) => {
+      if (event.pointerType !== "touch") return;
+      touchActive = false;
+      clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(leave, 1200);
+    };
     root.addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("pointerdown", touchStart, { passive: true });
+    root.addEventListener("pointerup", touchEnd, { passive: true });
+    root.addEventListener("pointercancel", touchEnd, { passive: true });
     root.addEventListener("pointerleave", leave);
     root.addEventListener("pointerenter", enter);
 
     return () => {
       root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerdown", touchStart);
+      root.removeEventListener("pointerup", touchEnd);
+      root.removeEventListener("pointercancel", touchEnd);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("pointerenter", enter);
       root.classList.remove("has-premium-cursor", "cursor-visible");
       delete root.dataset.cursorState;
       gsap.killTweensOf([ring, dot]);
+      clearTimeout(hideTimer);
     };
   }, []);
 

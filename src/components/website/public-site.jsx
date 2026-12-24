@@ -1,8 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const vehicles = [
   ["Two Wheeler", "photo-1558981806-ec527fa84c39"],
@@ -39,17 +40,112 @@ const docs = [
     "Help understanding vehicle fitness documentation steps.",
   ],
 ];
+const documentationServices = [
+  ["RC Transfer", "Support with vehicle ownership transfer documentation.", "drive_file_move"],
+  ["HP Cancellation", "Assistance with hire-purchase cancellation documentation.", "fact_check"],
+  ["Driving Licence Renewal", "Guidance on driving licence renewal documentation.", "badge"],
+  ["Vehicle Fitness Assistance", "Help understanding vehicle fitness documentation steps.", "car_front"],
+];
+function DocumentationCard({ title, description, icon, index, reduceMotion }) {
+  const cardVariants = reduceMotion
+    ? { hidden: { opacity: 1, y: 0, scale: 1 }, show: { opacity: 1, y: 0, scale: 1 } }
+    : {
+        hidden: { opacity: 0, y: 32, scale: 0.97 },
+        show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] } },
+      };
+  const iconVariants = reduceMotion
+    ? { hidden: { opacity: 1, scale: 1 }, show: { opacity: 1, scale: 1 } }
+    : {
+        hidden: { opacity: 0, scale: 0.84 },
+        show: { opacity: 1, scale: 1, transition: { duration: 0.38, delay: 0.12, ease: "easeOut" } },
+      };
+
+  return (
+    <motion.article
+      className={`documentation-card documentation-card-${index + 1}`}
+      variants={cardVariants}
+      whileHover={reduceMotion ? undefined : { y: -6 }}
+      transition={{ duration: 0.28, ease: "easeOut" }}
+    >
+      <span className="documentation-number">{String(index + 1).padStart(2, "0")}</span>
+      <motion.span className="material-symbols-outlined documentation-icon" aria-hidden="true" variants={iconVariants}>
+        {icon}
+      </motion.span>
+      <h3>{title}</h3>
+      <p>{description}</p>
+      <Link href="#enquiry" className="documentation-link">
+        Explore Service <span aria-hidden="true">→</span>
+      </Link>
+    </motion.article>
+  );
+}
 function Header() {
   const [open, setOpen] = useState(false),
     [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
+  const menuButtonRef = useRef(null);
+  const menuPanelRef = useRef(null);
+  const navigation = [
+    ["Home", "/", "home"],
+    ["About Us", "/about", "info"],
+    ["Services", "/services", "shield"],
+    ["Branches", "/branches", "location_on"],
+    ["Contact Us", "/contact", "mail"],
+  ];
+  const closeMenu = () => {
+    setOpen(false);
+    requestAnimationFrame(() => menuButtonRef.current?.focus());
+  };
   useEffect(() => {
     const update = () => setScrolled(window.scrollY >= window.innerHeight);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => {
+      menuPanelRef.current?.querySelector("nav a")?.focus();
+    });
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+      if (event.key !== "Tab" || !menuPanelRef.current) return;
+      const focusable = menuPanelRef.current.querySelectorAll(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open) closeMenu();
+    // A route change always dismisses the menu; closeMenu is intentionally
+    // omitted from dependencies because it only references stable state/ref APIs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
   return (
-    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+    <header className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " menu-is-open" : ""}`}>
       <Link href="/" className="site-logo">
         <Image
           src="/united-insurance-logo-photoroom.png"
@@ -58,28 +154,88 @@ function Header() {
           height={110}
         />
       </Link>
+      <nav className="desktop-navigation" aria-label="Main navigation">
+        {navigation.map(([label, href]) => {
+          const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
+          return <Link key={href} href={href} aria-current={active ? "page" : undefined}>{label}</Link>;
+        })}
+      </nav>
       <button
+        ref={menuButtonRef}
         type="button"
         className="mobile-menu"
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
+        aria-controls="mobile-navigation"
         aria-label={open ? "Close navigation" : "Open navigation"}
       >
-        <span aria-hidden="true">{open ? "×" : "☰"}</span>
+        <span className="menu-icon-lines" aria-hidden="true">
+          <motion.span animate={open ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }} />
+          <motion.span animate={open ? { opacity: 0, scaleX: 0.4 } : { opacity: 1, scaleX: 1 }} />
+          <motion.span animate={open ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }} />
+        </span>
       </button>
-      <nav className={open ? "nav-open" : ""}>
-        {[
-          ["Home", "/"],
-          ["About Us", "/about"],
-          ["Services", "/services"],
-          ["Branches", "/branches"],
-          ["Contact Us", "/contact"],
-        ].map(([a, b]) => (
-          <Link onClick={() => setOpen(false)} key={a} href={b}>
-            {a}
-          </Link>
-        ))}
-      </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            ref={menuPanelRef}
+            className="mobile-navigation-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="United Insurance navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: reduceMotion ? 0 : 0.32, ease: "easeOut" } }}
+            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.2, ease: "easeIn" } }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget || event.target.classList?.contains("mobile-navigation-panel")) closeMenu();
+            }}
+          >
+            <div className="mobile-navigation-panel">
+              <div className="mobile-navigation-brand">
+                <Image src="/united-insurance-logo-photoroom.png" alt="" width={196} height={110} />
+                <span>UNITED<br />INSURANCE</span>
+              </div>
+              <button type="button" className="mobile-nav-close" onClick={closeMenu} aria-label="Close navigation">
+                <span aria-hidden="true">×</span>
+              </button>
+              <p className="mobile-navigation-eyebrow">YOUR JOURNEY, PROTECTED</p>
+              <h2 id="mobile-navigation-heading">Explore United</h2>
+              <nav id="mobile-navigation" aria-labelledby="mobile-navigation-heading">
+                {navigation.map(([label, href, icon], index) => {
+                  const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
+                  return (
+                    <motion.div
+                      className={`mobile-navigation-item${active ? " is-active" : ""}`}
+                      key={href}
+                      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.34, delay: reduceMotion ? 0 : 0.08 + index * 0.075, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <Link href={href} onClick={closeMenu} aria-current={active ? "page" : undefined}>
+                        <span className="mobile-navigation-number">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="mobile-navigation-icon material-symbols-outlined" aria-hidden="true">{icon}</span>
+                        <span className="mobile-navigation-label">{label}</span>
+                        <span className="mobile-navigation-arrow" aria-hidden="true">↗</span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </nav>
+              <motion.div
+                className="mobile-navigation-bottom"
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.38, delay: reduceMotion ? 0 : 0.48, ease: "easeOut" }}
+              >
+                <Link className="mobile-navigation-cta" href="/contact" onClick={closeMenu}>
+                  Get Insurance Assistance <span aria-hidden="true">→</span>
+                </Link>
+                <p>Every Journey Deserves Protection.</p>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
@@ -303,6 +459,7 @@ function Enquiry() {
   );
 }
 export default function PublicSite({ page = "home" }) {
+  const reduceMotion = useReducedMotion();
   return (
     <>
       <Header />
@@ -402,24 +559,14 @@ export default function PublicSite({ page = "home" }) {
             </div>
           </section>
           <section className="section-wrap" id="documentation">
-            <motion.div className="documentation-intro" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}>
-              <motion.span className="eyebrow" variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.55 } } }}>DOCUMENTATION &amp; VEHICLE SERVICES</motion.span>
-              <motion.h2 variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } } }}>More Than Just<br/><em>Insurance.</em></motion.h2>
-              <motion.p variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.55 } } }}>Beyond motor insurance, we’re here to help with essential vehicle documentation and related services.</motion.p>
+            <motion.div className="documentation-intro" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: reduceMotion ? 0 : 0.12 } } }}>
+              <motion.span className="eyebrow" variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 20 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.48, ease: "easeOut" } } }}>DOCUMENTATION &amp; VEHICLE SERVICES</motion.span>
+              <motion.h2 variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 20 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] } } }}>More Than Just<br/><em>Insurance.</em></motion.h2>
+              <motion.p variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 16 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.48, ease: "easeOut" } } }}>Beyond motor insurance, we’re here to help with essential vehicle documentation and related services.</motion.p>
             </motion.div>
-            <motion.div className="documentation-grid" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.12 } } }}>
-              {[
-                ["RC Transfer", "Support with vehicle ownership transfer documentation.", "drive_file_move"],
-                ["HP Cancellation", "Assistance with hire-purchase cancellation documentation.", "task_alt"],
-                ["Driving Licence Renewal", "Guidance on driving licence renewal documentation.", "badge"],
-                ["Vehicle Fitness Assistance", "Help understanding vehicle fitness documentation steps.", "directions_car"],
-              ].map(([title, description, icon], i) => (
-                <motion.article className={`documentation-card documentation-card-${i + 1}`} key={title} variants={{ hidden: { opacity: 0, y: 30, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } } }}>
-                  <span className="documentation-number">0{i + 1}</span>
-                  <span className="material-symbols-outlined documentation-icon" aria-hidden="true">{icon}</span>
-                  <h3>{title}</h3><p>{description}</p>
-                  <Link href="#enquiry" className="documentation-link">Explore Service <span aria-hidden="true">→</span></Link>
-                </motion.article>
+            <motion.div className="documentation-grid" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: reduceMotion ? 0 : 0.13, delayChildren: reduceMotion ? 0 : 0.08 } } }}>
+              {documentationServices.map(([title, description, icon], index) => (
+                <DocumentationCard key={title} title={title} description={description} icon={icon} index={index} reduceMotion={reduceMotion} />
               ))}
             </motion.div>
           </section>
