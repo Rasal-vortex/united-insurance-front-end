@@ -39,24 +39,6 @@ const docs = [
     "Help understanding vehicle fitness documentation steps.",
   ],
 ];
-const questions = [
-  [
-    "What information should I have ready?",
-    "Vehicle details and your preferred contact information can help our team guide you.",
-  ],
-  [
-    "Can I ask about renewing my policy?",
-    "Yes. Contact the team for motor policy renewal assistance.",
-  ],
-  [
-    "Does United Insurance approve vehicle documents?",
-    "No approval is implied here. Statutory decisions are made by the relevant authorities.",
-  ],
-  [
-    "Are the services shown confirmed products?",
-    "This demonstration site does not confirm product availability, coverage or authorisations.",
-  ],
-];
 function Header() {
   const [open, setOpen] = useState(false),
     [scrolled, setScrolled] = useState(false);
@@ -77,8 +59,9 @@ function Header() {
         />
       </Link>
       <button
+        type="button"
         className="mobile-menu"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-label={open ? "Close navigation" : "Open navigation"}
       >
@@ -89,7 +72,7 @@ function Header() {
           ["Home", "/"],
           ["About Us", "/about"],
           ["Services", "/services"],
-          ["Branches", "/#branches"],
+          ["Branches", "/branches"],
           ["Contact Us", "/contact"],
         ].map(([a, b]) => (
           <Link onClick={() => setOpen(false)} key={a} href={b}>
@@ -121,14 +104,11 @@ function Footer() {
       <div>
         <Link href="/" className="site-logo">
           <Image
-            src="/united-insurance-logo.png"
-            alt=""
-            width={50}
-            height={50}
+            src="/united-insurance-logo-photoroom.png"
+            alt="United Insurance Agency"
+            width={150}
+            height={85}
           />
-          <span>
-            UNITED <b>INSURANCE</b>
-          </span>
         </Link>
         <p>
           Vehicle insurance services and dedicated assistance to help keep you
@@ -139,7 +119,7 @@ function Footer() {
         <h3>Explore</h3>
         <Link href="/about">About us</Link>
         <Link href="/services">Motor services</Link>
-        <Link href="/#branches">Branches</Link>
+        <Link href="/branches">Branches</Link>
       </div>
       <div>
         <h3>Assistance</h3>
@@ -151,7 +131,7 @@ function Footer() {
       </div>
       <div>
         <h3>Contact</h3>
-        <p>Phone: +00 0000 000 000</p>
+        <p>Phone: 9846448108</p>
         <p>Email: hello@example.com</p>
         <p>Social: Facebook · Instagram · LinkedIn</p>
         <Link
@@ -177,8 +157,23 @@ function Enquiry() {
     [vehicle, setVehicle] = useState(""),
     [service, setService] = useState(""),
     [name, setName] = useState(""),
-    [contact, setContact] = useState("");
+    [contact, setContact] = useState(""),
+    [error, setError] = useState("");
+  const continueStep = () => {
+    if (step === 0 && !vehicle) return setError("Please choose a vehicle.");
+    if (step === 1 && !service) return setError("Please choose a service.");
+    if (step === 2 && (!name.trim() || !contact.trim()))
+      return setError("Please enter your name and phone or email.");
+    setError("");
+    setStep(step + 1);
+  };
   const send = () => {
+    if (!vehicle || !service || !name.trim() || !contact.trim()) {
+      setError("Please complete all enquiry details before continuing.");
+      setStep(!vehicle ? 0 : !service ? 1 : 2);
+      return;
+    }
+    setError("");
     const message = [
       "United Insurance enquiry",
       `Name: ${name}`,
@@ -187,7 +182,7 @@ function Enquiry() {
       `Service: ${service}`,
     ].join("\n");
     window.open(
-      `https://wa.me/8606032610?text=${encodeURIComponent(message)}`,
+      `https://wa.me/919846448108?text=${encodeURIComponent(message)}`,
       "_blank",
       "noopener,noreferrer",
     );
@@ -215,7 +210,11 @@ function Enquiry() {
               <button
                 type="button"
                 className={vehicle === v ? "choice selected" : "choice"}
-                onClick={() => setVehicle(v)}
+                onClick={() => {
+                  setVehicle(v);
+                  setError("");
+                  setStep(1);
+                }}
                 key={v}
               >
                 {v}　→
@@ -231,7 +230,11 @@ function Enquiry() {
                   type="button"
                   className={service === v ? "choice selected" : "choice"}
                   key={v}
-                  onClick={() => setService(v)}
+                  onClick={() => {
+                    setService(v);
+                    setError("");
+                    setStep(2);
+                  }}
                 >
                   {v}
                 </button>
@@ -243,13 +246,13 @@ function Enquiry() {
             <h3>How can we reach you?</h3>
             <input
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); if(e.target.value.trim() && contact.trim())setError(""); }}
               placeholder="Your name"
               aria-label="Your name"
             />
             <input
               value={contact}
-              onChange={(e) => setContact(e.target.value)}
+              onChange={(e) => { setContact(e.target.value); if(name.trim() && e.target.value.trim())setError(""); }}
               placeholder="Phone or email"
               aria-label="Phone or email"
             />
@@ -258,11 +261,13 @@ function Enquiry() {
           <>
             <h3>Your enquiry is ready</h3>
             <p>Continue to WhatsApp to send your details to our team.</p>
-            <button type="button" className="button-primary" onClick={send}>
-              Send via WhatsApp →
+            <button type="button" className="button-primary whatsapp-send" onClick={send}>
+              <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+              Send via WhatsApp
             </button>
           </>
         )}
+        {error && <p className="enquiry-error" role="alert">{error}</p>}
         <div className="enquiry-actions">
           {step > 0 && (
             <button type="button" onClick={() => setStep(step - 1)}>
@@ -273,9 +278,9 @@ function Enquiry() {
             <button
               type="button"
               className="button-primary"
-              onClick={() => setStep(step + 1)}
+              onClick={continueStep}
             >
-              Continue →
+              Continue
             </button>
           )}
           {step === 3 && (
@@ -298,7 +303,6 @@ function Enquiry() {
   );
 }
 export default function PublicSite({ page = "home" }) {
-  const [faq, setFaq] = useState(-1);
   return (
     <>
       <Header />
@@ -322,10 +326,13 @@ export default function PublicSite({ page = "home" }) {
               </p>
               <div className="hero-actions">
                 <a className="button-primary" href="#motor">
-                  Explore Our Services →
+                  Explore Our Services
                 </a>
                 <a className="button-quiet" href="#enquiry">
-                  Get Insurance Assistance
+                  Enquiry
+                </a>
+                <a className="button-quiet" href="/branches">
+                  Nearest Branch
                 </a>
               </div>
             </div>
@@ -355,16 +362,17 @@ export default function PublicSite({ page = "home" }) {
             <h2>
               Support for every <em>road ahead.</em>
             </h2>
-            <div className="service-grid">
+            <motion.div className="service-deck" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.12 } } }}>
               {services.map(([a, b], i) => (
-                <article className="service-card" key={a}>
+                <motion.div className="service-deck-item" key={a} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}>
+                <article className="service-card service-deck-card">
                   <small>0{i + 1}</small>
                   <h3>{a}</h3>
                   <p>{b}</p>
-                  <a href="#enquiry">Ask our team →</a>
                 </article>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </section>
           <section className="why">
             <div className="section-wrap">
@@ -394,24 +402,26 @@ export default function PublicSite({ page = "home" }) {
             </div>
           </section>
           <section className="section-wrap" id="documentation">
-            <span className="eyebrow">DOCUMENTATION ASSISTANCE</span>
-            <h2>
-              More Than Just <em>Insurance</em>
-            </h2>
-            <p>
-              Assistance with documentation processes. Statutory approvals are
-              determined by the relevant authorities.
-            </p>
-            <div className="service-grid">
-              {docs.map(([a, b]) => (
-                <article className="service-card" key={a}>
-                  <span className="material-symbols-outlined">description</span>
-                  <h3>{a}</h3>
-                  <p>{b}</p>
-                  <a href="#enquiry">Learn more →</a>
-                </article>
+            <motion.div className="documentation-intro" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}>
+              <motion.span className="eyebrow" variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.55 } } }}>DOCUMENTATION &amp; VEHICLE SERVICES</motion.span>
+              <motion.h2 variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } } }}>More Than Just<br/><em>Insurance.</em></motion.h2>
+              <motion.p variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.55 } } }}>Beyond motor insurance, we’re here to help with essential vehicle documentation and related services.</motion.p>
+            </motion.div>
+            <motion.div className="documentation-grid" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.12 } } }}>
+              {[
+                ["RC Transfer", "Support with vehicle ownership transfer documentation.", "drive_file_move"],
+                ["HP Cancellation", "Assistance with hire-purchase cancellation documentation.", "task_alt"],
+                ["Driving Licence Renewal", "Guidance on driving licence renewal documentation.", "badge"],
+                ["Vehicle Fitness Assistance", "Help understanding vehicle fitness documentation steps.", "directions_car"],
+              ].map(([title, description, icon], i) => (
+                <motion.article className={`documentation-card documentation-card-${i + 1}`} key={title} variants={{ hidden: { opacity: 0, y: 30, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } } }}>
+                  <span className="documentation-number">0{i + 1}</span>
+                  <span className="material-symbols-outlined documentation-icon" aria-hidden="true">{icon}</span>
+                  <h3>{title}</h3><p>{description}</p>
+                  <Link href="#enquiry" className="documentation-link">Explore Service <span aria-hidden="true">→</span></Link>
+                </motion.article>
               ))}
-            </div>
+            </motion.div>
           </section>
           <section className="enquiry-wrap" id="enquiry">
             <Enquiry />
@@ -459,29 +469,11 @@ export default function PublicSite({ page = "home" }) {
             <article>
               <span className="material-symbols-outlined">location_on</span>
               <h3>Branch details available on request</h3>
-              <p>Phone: placeholder · District: demo only</p>
+              <p>Phone: 9846448108 · District: demo only</p>
               <a className="branch-directions" href="/contact">
                 Contact for directions ↗
               </a>
             </article>
-          </section>
-          <section className="section-wrap faq">
-            <span className="eyebrow">GOOD TO KNOW</span>
-            <h2>
-              Frequently asked <em>questions</em>
-            </h2>
-            {questions.map(([q, a], i) => (
-              <div className="faq-row" key={q}>
-                <button
-                  onClick={() => setFaq(faq === i ? -1 : i)}
-                  aria-expanded={faq === i}
-                >
-                  {q}
-                  <span>{faq === i ? "−" : "+"}</span>
-                </button>
-                {faq === i && <p>{a}</p>}
-              </div>
-            ))}
           </section>
           <section className="cta">
             <span className="eyebrow">READY WHEN YOU ARE</span>
@@ -558,4 +550,6 @@ export default function PublicSite({ page = "home" }) {
     </>
   );
 }
+
+
 
