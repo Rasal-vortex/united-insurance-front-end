@@ -25,6 +25,7 @@ const services = [
     "Speak with our team for guidance on your next steps.",
   ],
 ];
+const motorServiceIcons = ["verified_user", "shield", "autorenew", "support_agent"];
 const docs = [
   ["RC Transfer", "Support with the vehicle registration transfer process."],
   [
@@ -41,23 +42,51 @@ const docs = [
   ],
 ];
 const documentationServices = [
-  ["RC Transfer", "Support with vehicle ownership transfer documentation.", "drive_file_move"],
-  ["HP Cancellation", "Assistance with hire-purchase cancellation documentation.", "fact_check"],
-  ["Driving Licence Renewal", "Guidance on driving licence renewal documentation.", "badge"],
-  ["Vehicle Fitness Assistance", "Help understanding vehicle fitness documentation steps.", "car_front"],
+  [
+    "RC Transfer",
+    "Support with vehicle ownership transfer documentation.",
+    "drive_file_move",
+  ],
+  [
+    "HP Cancellation",
+    "Assistance with hire-purchase cancellation documentation.",
+    "fact_check",
+  ],
+  [
+    "Driving Licence Renewal",
+    "Guidance on driving licence renewal documentation.",
+    "badge",
+  ],
+  [
+    "Vehicle Fitness Assistance",
+    "Help understanding vehicle fitness documentation steps.",
+    "directions_car",
+  ],
 ];
 function DocumentationCard({ title, description, icon, index, reduceMotion }) {
   const cardVariants = reduceMotion
-    ? { hidden: { opacity: 1, y: 0, scale: 1 }, show: { opacity: 1, y: 0, scale: 1 } }
+    ? {
+        hidden: { opacity: 1, y: 0, scale: 1 },
+        show: { opacity: 1, y: 0, scale: 1 },
+      }
     : {
         hidden: { opacity: 0, y: 32, scale: 0.97 },
-        show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] } },
+        show: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
+        },
       };
   const iconVariants = reduceMotion
     ? { hidden: { opacity: 1, scale: 1 }, show: { opacity: 1, scale: 1 } }
     : {
         hidden: { opacity: 0, scale: 0.84 },
-        show: { opacity: 1, scale: 1, transition: { duration: 0.38, delay: 0.12, ease: "easeOut" } },
+        show: {
+          opacity: 1,
+          scale: 1,
+          transition: { duration: 0.38, delay: 0.12, ease: "easeOut" },
+        },
       };
 
   return (
@@ -67,8 +96,14 @@ function DocumentationCard({ title, description, icon, index, reduceMotion }) {
       whileHover={reduceMotion ? undefined : { y: -6 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
     >
-      <span className="documentation-number">{String(index + 1).padStart(2, "0")}</span>
-      <motion.span className="material-symbols-outlined documentation-icon" aria-hidden="true" variants={iconVariants}>
+      <span className="documentation-number">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <motion.span
+        className="material-symbols-outlined documentation-icon"
+        aria-hidden="true"
+        variants={iconVariants}
+      >
         {icon}
       </motion.span>
       <h3>{title}</h3>
@@ -118,7 +153,7 @@ function Header() {
       }
       if (event.key !== "Tab" || !menuPanelRef.current) return;
       const focusable = menuPanelRef.current.querySelectorAll(
-        'a[href], button:not([disabled])',
+        "a[href], button:not([disabled])",
       );
       if (!focusable.length) return;
       const first = focusable[0];
@@ -145,7 +180,9 @@ function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return (
-    <header className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " menu-is-open" : ""}`}>
+    <header
+      className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " menu-is-open" : ""}`}
+    >
       <Link href="/" className="site-logo">
         <Image
           src="/united-insurance-logo-photoroom.png"
@@ -156,8 +193,18 @@ function Header() {
       </Link>
       <nav className="desktop-navigation" aria-label="Main navigation">
         {navigation.map(([label, href]) => {
-          const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined}>{label}</Link>;
+          const active =
+            pathname === href ||
+            (href !== "/" && pathname?.startsWith(`${href}/`));
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          );
         })}
       </nav>
       <button
@@ -169,11 +216,18 @@ function Header() {
         aria-controls="mobile-navigation"
         aria-label={open ? "Close navigation" : "Open navigation"}
       >
-        <span className="menu-icon-lines" aria-hidden="true">
-          <motion.span animate={open ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }} />
-          <motion.span animate={open ? { opacity: 0, scaleX: 0.4 } : { opacity: 1, scaleX: 1 }} />
-          <motion.span animate={open ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }} />
-        </span>
+        {open ? (
+          <span className="menu-close-icon" aria-hidden="true">×</span>
+        ) : (
+          <Image
+            src="/menu-icon.png"
+            alt=""
+            width={40}
+            height={40}
+            className="menu-icon-image"
+            unoptimized
+          />
+        )}
       </button>
       <AnimatePresence>
         {open && (
@@ -184,38 +238,92 @@ function Header() {
             aria-modal="true"
             aria-label="United Insurance navigation"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: reduceMotion ? 0 : 0.32, ease: "easeOut" } }}
-            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.2, ease: "easeIn" } }}
+            animate={{
+              opacity: 1,
+              transition: {
+                duration: reduceMotion ? 0 : 0.32,
+                ease: "easeOut",
+              },
+            }}
+            exit={{
+              opacity: 0,
+              transition: { duration: reduceMotion ? 0 : 0.2, ease: "easeIn" },
+            }}
             onClick={(event) => {
-              if (event.target === event.currentTarget || event.target.classList?.contains("mobile-navigation-panel")) closeMenu();
+              if (
+                event.target === event.currentTarget ||
+                event.target.classList?.contains("mobile-navigation-panel")
+              )
+                closeMenu();
             }}
           >
             <div className="mobile-navigation-panel">
               <div className="mobile-navigation-brand">
-                <Image src="/united-insurance-logo-photoroom.png" alt="" width={196} height={110} />
-                <span>UNITED<br />INSURANCE</span>
+                <Image
+                  src="/united-insurance-logo-photoroom.png"
+                  alt=""
+                  width={196}
+                  height={110}
+                />
+                <span>
+                  UNITED
+                  <br />
+                  INSURANCE
+                </span>
               </div>
-              <button type="button" className="mobile-nav-close" onClick={closeMenu} aria-label="Close navigation">
+              <button
+                type="button"
+                className="mobile-nav-close"
+                onClick={closeMenu}
+                aria-label="Close navigation"
+              >
                 <span aria-hidden="true">×</span>
               </button>
-              <p className="mobile-navigation-eyebrow">YOUR JOURNEY, PROTECTED</p>
+              <p className="mobile-navigation-eyebrow">
+                YOUR JOURNEY, PROTECTED
+              </p>
               <h2 id="mobile-navigation-heading">Explore United</h2>
-              <nav id="mobile-navigation" aria-labelledby="mobile-navigation-heading">
+              <nav
+                id="mobile-navigation"
+                aria-labelledby="mobile-navigation-heading"
+              >
                 {navigation.map(([label, href, icon], index) => {
-                  const active = pathname === href || (href !== "/" && pathname?.startsWith(`${href}/`));
+                  const active =
+                    pathname === href ||
+                    (href !== "/" && pathname?.startsWith(`${href}/`));
                   return (
                     <motion.div
                       className={`mobile-navigation-item${active ? " is-active" : ""}`}
                       key={href}
                       initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: reduceMotion ? 0 : 0.34, delay: reduceMotion ? 0 : 0.08 + index * 0.075, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.34,
+                        delay: reduceMotion ? 0 : 0.08 + index * 0.075,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                     >
-                      <Link href={href} onClick={closeMenu} aria-current={active ? "page" : undefined}>
-                        <span className="mobile-navigation-number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="mobile-navigation-icon material-symbols-outlined" aria-hidden="true">{icon}</span>
+                      <Link
+                        href={href}
+                        onClick={closeMenu}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className="mobile-navigation-icon material-symbols-outlined"
+                          aria-hidden="true"
+                        >
+                          {icon}
+                        </span>
                         <span className="mobile-navigation-label">{label}</span>
-                        <span className="mobile-navigation-arrow" aria-hidden="true">↗</span>
+                        <span
+                          className="mobile-navigation-arrow"
+                          aria-hidden="true"
+                        >
+                          ↗
+                        </span>
                       </Link>
                     </motion.div>
                   );
@@ -225,9 +333,17 @@ function Header() {
                 className="mobile-navigation-bottom"
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.38, delay: reduceMotion ? 0 : 0.48, ease: "easeOut" }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.38,
+                  delay: reduceMotion ? 0 : 0.48,
+                  ease: "easeOut",
+                }}
               >
-                <Link className="mobile-navigation-cta" href="/contact" onClick={closeMenu}>
+                <Link
+                  className="mobile-navigation-cta"
+                  href="/contact"
+                  onClick={closeMenu}
+                >
                   Get Insurance Assistance <span aria-hidden="true">→</span>
                 </Link>
                 <p>Every Journey Deserves Protection.</p>
@@ -289,7 +405,6 @@ function Footer() {
         <h3>Contact</h3>
         <p>Phone: 9846448108</p>
         <p>Email: hello@example.com</p>
-        <p>Social: Facebook · Instagram · LinkedIn</p>
         <Link
           className="footer-login"
           href="/admin"
@@ -402,13 +517,19 @@ function Enquiry() {
             <h3>How can we reach you?</h3>
             <input
               value={name}
-              onChange={(e) => { setName(e.target.value); if(e.target.value.trim() && contact.trim())setError(""); }}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (e.target.value.trim() && contact.trim()) setError("");
+              }}
               placeholder="Your name"
               aria-label="Your name"
             />
             <input
               value={contact}
-              onChange={(e) => { setContact(e.target.value); if(name.trim() && e.target.value.trim())setError(""); }}
+              onChange={(e) => {
+                setContact(e.target.value);
+                if (name.trim() && e.target.value.trim()) setError("");
+              }}
               placeholder="Phone or email"
               aria-label="Phone or email"
             />
@@ -417,13 +538,23 @@ function Enquiry() {
           <>
             <h3>Your enquiry is ready</h3>
             <p>Continue to WhatsApp to send your details to our team.</p>
-            <button type="button" className="button-primary whatsapp-send" onClick={send}>
-              <span className="material-symbols-outlined" aria-hidden="true">chat</span>
+            <button
+              type="button"
+              className="button-primary whatsapp-send"
+              onClick={send}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                chat
+              </span>
               Send via WhatsApp
             </button>
           </>
         )}
-        {error && <p className="enquiry-error" role="alert">{error}</p>}
+        {error && (
+          <p className="enquiry-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="enquiry-actions">
           {step > 0 && (
             <button type="button" onClick={() => setStep(step - 1)}>
@@ -519,14 +650,36 @@ export default function PublicSite({ page = "home" }) {
             <h2>
               Support for every <em>road ahead.</em>
             </h2>
-            <motion.div className="service-deck" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.12 } } }}>
+            <motion.div
+              className="service-deck"
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.18 }}
+              variants={{
+                hidden: {},
+                show: {
+                  transition: { staggerChildren: 0.1, delayChildren: 0.12 },
+                },
+              }}
+            >
               {services.map(([a, b], i) => (
-                <motion.div className="service-deck-item" key={a} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}>
-                <article className="service-card service-deck-card">
-                  <small>0{i + 1}</small>
-                  <h3>{a}</h3>
-                  <p>{b}</p>
-                </article>
+                <motion.div
+                  className="service-deck-item"
+                  key={a}
+                  variants={{
+                    hidden: { opacity: 0, y: 24 },
+                    show: {
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                    },
+                  }}
+                >
+                  <article className="service-card service-deck-card">
+                    <small>0{i + 1}</small>
+                    <h3>{a}</h3>
+                    <p>{b}</p>
+                  </article>
                 </motion.div>
               ))}
             </motion.div>
@@ -559,15 +712,104 @@ export default function PublicSite({ page = "home" }) {
             </div>
           </section>
           <section className="section-wrap" id="documentation">
-            <motion.div className="documentation-intro" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.18 }} variants={{ hidden: {}, show: { transition: { staggerChildren: reduceMotion ? 0 : 0.12 } } }}>
-              <motion.span className="eyebrow" variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 20 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.48, ease: "easeOut" } } }}>DOCUMENTATION &amp; VEHICLE SERVICES</motion.span>
-              <motion.h2 variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 20 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] } } }}>More Than Just<br/><em>Insurance.</em></motion.h2>
-              <motion.p variants={{ hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 16 }, show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.48, ease: "easeOut" } } }}>Beyond motor insurance, we’re here to help with essential vehicle documentation and related services.</motion.p>
+            <motion.div
+              className="documentation-intro"
+              initial={reduceMotion ? false : "hidden"}
+              whileInView="show"
+              viewport={{ once: true, amount: 0.18 }}
+              variants={{
+                hidden: {},
+                show: {
+                  transition: { staggerChildren: reduceMotion ? 0 : 0.12 },
+                },
+              }}
+            >
+              <motion.span
+                className="eyebrow"
+                variants={{
+                  hidden: {
+                    opacity: reduceMotion ? 1 : 0,
+                    y: reduceMotion ? 0 : 20,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: reduceMotion ? 0 : 0.48,
+                      ease: "easeOut",
+                    },
+                  },
+                }}
+              >
+                DOCUMENTATION &amp; VEHICLE SERVICES
+              </motion.span>
+              <motion.h2
+                variants={{
+                  hidden: {
+                    opacity: reduceMotion ? 1 : 0,
+                    y: reduceMotion ? 0 : 20,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: reduceMotion ? 0 : 0.52,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                  },
+                }}
+              >
+                More Than Just
+                <br />
+                <em>Insurance.</em>
+              </motion.h2>
+              <motion.p
+                variants={{
+                  hidden: {
+                    opacity: reduceMotion ? 1 : 0,
+                    y: reduceMotion ? 0 : 16,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: reduceMotion ? 0 : 0.48,
+                      ease: "easeOut",
+                    },
+                  },
+                }}
+              >
+                Beyond motor insurance, we’re here to help with essential
+                vehicle documentation and related services.
+              </motion.p>
             </motion.div>
-            <motion.div className="documentation-grid" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: reduceMotion ? 0 : 0.13, delayChildren: reduceMotion ? 0 : 0.08 } } }}>
-              {documentationServices.map(([title, description, icon], index) => (
-                <DocumentationCard key={title} title={title} description={description} icon={icon} index={index} reduceMotion={reduceMotion} />
-              ))}
+            <motion.div
+              className="documentation-grid"
+              initial={reduceMotion ? false : "hidden"}
+              whileInView="show"
+              viewport={{ once: true, amount: 0.12 }}
+              variants={{
+                hidden: {},
+                show: {
+                  transition: {
+                    staggerChildren: reduceMotion ? 0 : 0.13,
+                    delayChildren: reduceMotion ? 0 : 0.08,
+                  },
+                },
+              }}
+            >
+              {documentationServices.map(
+                ([title, description, icon], index) => (
+                  <DocumentationCard
+                    key={title}
+                    title={title}
+                    description={description}
+                    icon={icon}
+                    index={index}
+                    reduceMotion={reduceMotion}
+                  />
+                ),
+              )}
             </motion.div>
           </section>
           <section className="enquiry-wrap" id="enquiry">
@@ -594,46 +836,6 @@ export default function PublicSite({ page = "home" }) {
               </Link>
             </article>
           </section>
-          <section className="section-wrap branch" id="branches">
-            <span className="eyebrow">FIND US NEAR YOU</span>
-            <h2>
-              Branch <em>Locator</em>
-            </h2>
-            <p>Demo locator — no real branch locations are listed.</p>
-            <div className="branch-search">
-              <label className="sr-only" htmlFor="branch-search">
-                Search branch location
-              </label>
-              <input
-                id="branch-search"
-                placeholder="Search location (demo only)"
-              />
-              <select aria-label="Filter district">
-                <option>District list unavailable in demo</option>
-                <option disabled>District options unavailable in demo</option>
-              </select>
-            </div>
-            <article>
-              <span className="material-symbols-outlined">location_on</span>
-              <h3>Branch details available on request</h3>
-              <p>Phone: 9846448108 · District: demo only</p>
-              <a className="branch-directions" href="/contact">
-                Contact for directions ↗
-              </a>
-            </article>
-          </section>
-          <section className="cta">
-            <span className="eyebrow">READY WHEN YOU ARE</span>
-            <h2>
-              Your Vehicle. Your Journey.
-              <br />
-              <em>We’re here to help.</em>
-            </h2>
-            <p>Connect with our team to explore your next steps.</p>
-            <Link href="/contact" className="button-primary">
-              Contact Us →
-            </Link>
-          </section>
         </>
       ) : (
         <section className="inner-page">
@@ -651,31 +853,34 @@ export default function PublicSite({ page = "home" }) {
           </p>
           {page === "services" && (
             <>
-              <div className="service-grid">
+              <motion.div className="service-section-intro" initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }}>
+                <span className="eyebrow">MOTOR INSURANCE SERVICES</span>
+                <h2>Support for every <em>road ahead.</em></h2>
+                <p>Explore vehicle insurance services and assistance for the journeys ahead.</p>
+              </motion.div>
+              <motion.div className="service-grid services-motor-deck" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}>
                 {services.map(([a, b], i) => (
-                  <article className="service-card" key={a}>
+                  <motion.a href="/#enquiry" className="service-card motor-service-link" key={a} variants={reduceMotion ? { hidden: { opacity: 1 }, show: { opacity: 1 } } : { hidden: { opacity: 0, y: 28, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}>
                     <small>0{i + 1}</small>
+                    <span className="material-symbols-outlined service-deck-icon" aria-hidden="true">{motorServiceIcons[i]}</span>
                     <h3>{a}</h3>
                     <p>{b}</p>
-                    <Link href="/#enquiry">Ask our team →</Link>
-                  </article>
+                    <span className="service-action" aria-hidden="true"><b>→</b></span>
+                  </motion.a>
                 ))}
-              </div>
+              </motion.div>
               <h2 className="service-doc-heading">
-                Vehicle documentation assistance
+                Documentation &amp; vehicle services
               </h2>
-              <div className="service-grid">
-                {docs.map(([a, b]) => (
-                  <article className="service-card" key={a}>
-                    <span className="material-symbols-outlined">
-                      description
-                    </span>
-                    <h3>{a}</h3>
-                    <p>{b}</p>
-                    <Link href="/#enquiry">Learn more →</Link>
-                  </article>
+              <p className="service-doc-intro">Beyond motor insurance, we’re here to help with essential vehicle documentation and related services.</p>
+              <motion.div className="service-grid services-doc-bento" initial={reduceMotion ? false : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.12 }} variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}>
+                {documentationServices.map(([a, b, icon], i) => (
+                  <motion.article className={`service-card documentation-card-${i + 1}`} key={a} variants={{ hidden: { opacity: 0, y: 28, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}>
+                    <small>0{i + 1}</small><span className="material-symbols-outlined">{icon}</span><h3>{a}</h3><p>{b}</p>
+                    <Link href="/#enquiry" aria-label={`Enquire about ${a}`}><span aria-hidden="true">→</span></Link>
+                  </motion.article>
                 ))}
-              </div>
+              </motion.div>
             </>
           )}
           <Link className="button-primary" href="/#enquiry">
@@ -697,6 +902,3 @@ export default function PublicSite({ page = "home" }) {
     </>
   );
 }
-
-
-

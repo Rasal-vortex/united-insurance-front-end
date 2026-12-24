@@ -16,8 +16,9 @@ export default function PremiumCursor() {
 
     const finePointer = window.matchMedia("(pointer: fine)");
     const coarsePointer = window.matchMedia("(pointer: coarse)");
+    const touchEnabled = navigator.maxTouchPoints > 0 || coarsePointer.matches;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if ((!finePointer.matches && !coarsePointer.matches) || reducedMotion.matches) return;
+    if ((!finePointer.matches && !touchEnabled) || reducedMotion.matches) return;
 
     root.classList.add("has-premium-cursor");
     let activeTarget = null;
@@ -40,6 +41,7 @@ export default function PremiumCursor() {
       }
     };
     const leave = () => {
+      if (touchActive) return;
       root.classList.remove("cursor-visible");
       delete root.dataset.cursorState;
       activeTarget = null;
@@ -49,26 +51,27 @@ export default function PremiumCursor() {
       if (event.pointerType !== "touch") return;
       touchActive = true;
       clearTimeout(hideTimer);
+      root.classList.add("cursor-visible");
       move(event);
     };
     const touchEnd = (event) => {
       if (event.pointerType !== "touch") return;
       touchActive = false;
       clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(leave, 1200);
+      hideTimer = window.setTimeout(leave, 1500);
     };
-    root.addEventListener("pointermove", move, { passive: true });
     root.addEventListener("pointerdown", touchStart, { passive: true });
-    root.addEventListener("pointerup", touchEnd, { passive: true });
-    root.addEventListener("pointercancel", touchEnd, { passive: true });
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", touchEnd, { passive: true });
+    window.addEventListener("pointercancel", touchEnd, { passive: true });
     root.addEventListener("pointerleave", leave);
     root.addEventListener("pointerenter", enter);
 
     return () => {
-      root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerdown", touchStart);
-      root.removeEventListener("pointerup", touchEnd);
-      root.removeEventListener("pointercancel", touchEnd);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", touchEnd);
+      window.removeEventListener("pointercancel", touchEnd);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("pointerenter", enter);
       root.classList.remove("has-premium-cursor", "cursor-visible");
